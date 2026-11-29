@@ -10,7 +10,8 @@ _default:
 
 # Install Ansible system dependencies
 install:
-    ansible-galaxy collection install -r ./ansible/requirements.yml
+    ansible-galaxy collection install --force \
+        --requirements-file ./ansible/requirements.yml
 
 # Configure the infrastructure for the active context
 configure:

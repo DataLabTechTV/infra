@@ -4,6 +4,8 @@ version: 1.7.0
 passwd:
   users:
     - name: core
+      groups:
+        - libvirt
       ssh_authorized_keys:
         - ${UCORE_SSH_AUTHORIZED_KEY}
       password_hash: ${UCORE_PASSWORD_HASH}

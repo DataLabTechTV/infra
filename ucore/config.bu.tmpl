@@ -2,6 +2,9 @@ variant: fcos
 version: 1.7.0
 
 passwd:
+  groups:
+    - name: libvirt
+      gid: 975
   users:
     - name: core
       groups:

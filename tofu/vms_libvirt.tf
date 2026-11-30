@@ -15,6 +15,7 @@ locals {
 }
 
 resource "libvirt_volume" "rocky_10_base" {
+  provider = libvirt.optional["active"]
   count = length(local.lv_vms) > 0 ? 1 : 0
 
   name = local.vm_os.filename
@@ -34,6 +35,7 @@ resource "libvirt_volume" "rocky_10_base" {
 }
 
 resource "libvirt_volume" "vm_disk" {
+  provider = libvirt.optional["active"]
   for_each = local.lv_vms
 
   name = "${each.key}.qcow2"
@@ -52,6 +54,7 @@ resource "libvirt_volume" "vm_disk" {
 
 # 0.9.x: cloudinit_disk only renders a local ISO; upload it as a volume
 resource "libvirt_cloudinit_disk" "vm_cfg" {
+  provider = libvirt.optional["active"]
   for_each = local.lv_vms
 
   name = "${each.key}-cloudinit"
@@ -74,6 +77,7 @@ resource "libvirt_cloudinit_disk" "vm_cfg" {
 }
 
 resource "libvirt_volume" "vm_cfg" {
+  provider = libvirt.optional["active"]
   for_each = local.lv_vms
 
   name = "${each.key}-cloudinit.iso"
@@ -87,6 +91,7 @@ resource "libvirt_volume" "vm_cfg" {
 }
 
 resource "libvirt_domain" "vm" {
+  provider = libvirt.optional["active"]
   for_each = local.lv_vms
 
   name      = each.key

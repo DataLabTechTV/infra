@@ -10,6 +10,7 @@ locals {
 }
 
 resource "proxmox_download_file" "rocky_10_generic_cloud_qcow2_img" {
+  provider = proxmox.optional["active"]
   count = length(local.pm_vms) > 0 ? 1 : 0
 
   content_type       = "import"
@@ -22,6 +23,7 @@ resource "proxmox_download_file" "rocky_10_generic_cloud_qcow2_img" {
 }
 
 resource "proxmox_virtual_environment_file" "vm_cfg" {
+  provider = proxmox.optional["active"]
   for_each = local.pm_vms
 
   content_type = "snippets"
@@ -41,6 +43,7 @@ resource "proxmox_virtual_environment_file" "vm_cfg" {
 }
 
 resource "proxmox_hardware_mapping_pci" "gpu_vga" {
+  provider = proxmox.optional["active"]
   count = length(local.pm_vms) > 0 ? 1 : 0
 
   name = "gpu_vga"
@@ -56,6 +59,7 @@ resource "proxmox_hardware_mapping_pci" "gpu_vga" {
 }
 
 resource "proxmox_hardware_mapping_pci" "gpu_audio" {
+  provider = proxmox.optional["active"]
   count = length(local.pm_vms) > 0 ? 1 : 0
 
   name = "gpu_audio"
@@ -71,6 +75,7 @@ resource "proxmox_hardware_mapping_pci" "gpu_audio" {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
+  provider = proxmox.optional["active"]
   for_each = local.pm_vms
 
   node_name = var.proxmox_node

@@ -7,19 +7,22 @@ locals {
   )
 
   gpu_pci = [
-    { domain = 0, bus = 1, slot = 0, function = 0 },
-    { domain = 0, bus = 1, slot = 0, function = 1 }
+    # { domain = 0, bus = 1, slot = 0, function = 0 },
+    # { domain = 0, bus = 1, slot = 0, function = 1 }
+    { domain = 0, bus = 6, slot = 16, function = 0 },
+    { domain = 0, bus = 6, slot = 17, function = 0 }
   ]
 }
 
 resource "libvirt_pool" "context" {
   provider = libvirt.optional["active"]
+  count = length(local.lv_vms) > 0 ? 1 : 0
 
   name = var.context
   type = "dir"
 
   target = {
-    path = "/var/lib/libvirt/images"
+    path = "/var/lib/libvirt/images/${var.context}"
   }
 
   create = {
@@ -33,44 +36,12 @@ resource "libvirt_pool" "context" {
   }
 }
 
-resource "libvirt_network" "context" {
-  provider = libvirt.optional["active"]
-
-  name = var.context
-
-  forward = {
-    mode = "nat"
-  }
-
-  bridge = {
-    name = "virbr1"
-  }
-
-  ips = [
-    {
-      address = "192.168.130.1"
-      netmask = "255.255.255.0"
-
-      dhcp = {
-        ranges = [
-          {
-            start = "192.168.130.2"
-            end   = "192.168.130.254"
-          }
-        ]
-      }
-    }
-  ]
-
-  autostart = true
-}
-
 resource "libvirt_volume" "rocky_10_base" {
   provider = libvirt.optional["active"]
   count = length(local.lv_vms) > 0 ? 1 : 0
 
   name = local.vm_os.filename
-  pool = libvirt_pool.context.name
+  pool = libvirt_pool.context[0].name
 
   target = {
     format = {
@@ -90,7 +61,7 @@ resource "libvirt_volume" "vm_disk" {
   for_each = local.lv_vms
 
   name = "${each.key}.qcow2"
-  pool = libvirt_pool.context.name
+  pool = libvirt_pool.context[0].name
 
   capacity      = try(each.value.size, 20)
   capacity_unit = "GiB"
@@ -123,22 +94,22 @@ resource "libvirt_cloudinit_disk" "vm_cfg" {
     extra_cmds          = []
   })
 
+  network_config = templatefile("${path.module}/network-config.yaml.tftpl", {
+    hostname = each.key
+  })
+
   meta_data = yamlencode({
     instance-id    = each.key
     local-hostname = each.key
   })
-
-  lifecycle {
-    ignore_changes = [user_data, meta_data] # was: ignore user_data_file_id
-  }
 }
 
 resource "libvirt_volume" "vm_cfg" {
   provider = libvirt.optional["active"]
   for_each = local.lv_vms
 
-  name = "${each.key}-cloudinit.iso"
-  pool = libvirt_pool.context.name
+  name   = "${each.key}-cloudinit.iso"
+  pool   = libvirt_pool.context[0].name
 
   target = {
     format = {
@@ -147,7 +118,9 @@ resource "libvirt_volume" "vm_cfg" {
   }
 
   create = {
-    content = { url = libvirt_cloudinit_disk.vm_cfg[each.key].path }
+    content = {
+      url = libvirt_cloudinit_disk.vm_cfg[each.key].path
+    }
   }
 }
 
@@ -172,19 +145,60 @@ resource "libvirt_domain" "vm" {
     type         = "hvm"
     type_arch    = "x86_64"
     type_machine = "q35"
-    boot_devices = [{ dev = "hd" }]
+    firmware     = "efi"
+    boot_devices = [
+      {
+        dev = "hd"
+      }
+    ]
   }
 
   cpu = {
     mode = "host-passthrough"
   }
 
+  features = {
+    acpi = true
+    apic = {}
+  }
+
   devices = {
+    graphics = [
+      {
+        vnc = {
+          auto_port = true
+          listen    = "127.0.0.1"
+        }
+      }
+    ]
+
+    videos = [
+      {
+        model = {
+          type = "cirrus"
+        }
+      }
+    ]
+
+    consoles = [
+      {
+        source = {
+          pty = {
+            path = "/dev/pts/0"
+          }
+        }
+        target = {
+          type = "serial"
+          port = 0
+        }
+      }
+    ]
+
     disks = [
       {
         source = {
           volume = {
-            pool = libvirt_pool.context.name,
+            pool = libvirt_pool.context[0].name,
             volume = libvirt_volume.vm_disk[each.key].name
           }
         }
@@ -204,7 +218,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           volume = {
-            pool = libvirt_pool.context.name,
+            pool = libvirt_pool.context[0].name,
             volume = libvirt_volume.vm_cfg[each.key].name
           }
         }
@@ -230,7 +244,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           bridge = {
-            bridge = libvirt_network.context.bridge.name
+            bridge = "br0"
           }
         }
 

@@ -1,6 +1,8 @@
 #cloud-config
+
 hostname: "${hostname}.lan"
 ssh_pwauth: false
+
 users:
   - name: rocky
     hashed_passwd: "${hashed_passwd}"
@@ -11,20 +13,12 @@ users:
     %{ for ssh_authorized_key in ssh_authorized_keys ~}
       - "${ssh_authorized_key}"
     %{ endfor ~}
+
 packages:
   - qemu-guest-agent
-network:
-  version: 2
-  ethernets:
-    eth0:
-      dhcp4: true
-      dhcp4-overrides:
-        send-hostname: true
-        hostname: "${hostname}.lan"
+
 runcmd:
   - systemctl enable --now qemu-guest-agent
-  - nmcli connection down "cloud-init eth0"
-  - nmcli connection up "cloud-init eth0"
 %{ if length(extra_cmds) > 0 ~}
   ${indent(2, chomp(extra_cmds))}
 %{ endif ~}

@@ -40,6 +40,23 @@ resource "proxmox_virtual_environment_file" "vm_cfg" {
   }
 }
 
+resource "proxmox_virtual_environment_file" "vm_network_cfg" {
+  provider = proxmox.optional["active"]
+  for_each = local.pm_vms
+
+  content_type = "snippets"
+  datastore_id = "local"
+  node_name    = var.proxmox_node
+
+  source_raw {
+    data = templatefile("network-config.yaml.tftpl", {
+      hostname = each.key
+    })
+
+    file_name = "${each.key}.network-config.yaml"
+  }
+}
+
 resource "proxmox_hardware_mapping_pci" "gpu_vga" {
   provider = proxmox.optional["active"]
   count = length(local.pm_vms) > 0 ? 1 : 0
@@ -143,6 +160,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
     }
 
     user_data_file_id = proxmox_virtual_environment_file.vm_cfg[each.key].id
+    network_data_file_id = proxmox_virtual_environment_file.vm_network_cfg[each.key].id
   }
 
   lifecycle {

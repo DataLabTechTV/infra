@@ -1,11 +1,9 @@
 locals {
   pm_vms = (
-    local.contexts[var.context].hypervisor == "proxmox"
-    ? {
+    local.contexts[var.context].hypervisor == "proxmox" ? {
       for name, vm in local.contexts[var.context].vms :
       name => merge({ gpu = false }, vm)
-    }
-    : {}
+    } : {}
   )
 }
 

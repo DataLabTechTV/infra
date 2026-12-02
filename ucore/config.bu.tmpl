@@ -47,46 +47,6 @@ storage:
           font-name=FantasqueSansM Nerd Font
           xkb-layout=${UCORE_KEYBOARD_LAYOUT}
 
-    - path: /etc/NetworkManager/system-connections/br0.nmconnection
-      mode: 0600
-      contents:
-        inline: |
-          [connection]
-          id=br0
-          type=bridge
-          interface-name=br0
-          autoconnect=true
-
-          [bridge]
-          stp=false
-
-          [ipv4]
-          method=auto
-          dhcp-send-hostname=true
-
-          [ipv6]
-          method=disabled
-
-    - path: /etc/NetworkManager/system-connections/br0-port.nmconnection
-      mode: 0600
-      contents:
-        inline: |
-          [connection]
-          id=br0-port
-          type=ethernet
-          master=br0
-          slave-type=bridge
-          autoconnect=true
-
-          [ethernet]
-          match-device=type:ethernet
-
-  links:
-    - path: /etc/systemd/system/multi-user.target.wants/cockpit.service
-      target: /usr/lib/systemd/system/cockpit.service
-      hard: false
-      overwrite: true
-
 systemd:
   units:
     - name: ucore-unsigned-autorebase.service

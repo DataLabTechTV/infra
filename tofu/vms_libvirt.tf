@@ -142,7 +142,15 @@ resource "libvirt_domain" "vm" {
     type         = "hvm"
     type_arch    = "x86_64"
     type_machine = "q35"
-    firmware     = "efi"
+
+    loader          = "/usr/share/edk2/ovmf/OVMF_CODE.fd"
+    loader_type     = "pflash"
+
+    nv_ram = {
+      nv_ram   = "/var/lib/libvirt/qemu/nvram/${each.key}_VARS.fd"
+      template = "/usr/share/edk2/ovmf/OVMF_VARS.fd"
+    }
+
     boot_devices = [
       {
         dev = "hd"

@@ -1,23 +1,21 @@
 locals {
   lv_vms = (
-    local.contexts[var.context].hypervisor == "libvirt"
-    ? {
+    local.contexts[var.context].hypervisor == "libvirt" ? {
       for name, vm in local.contexts[var.context].vms :
       name => merge({ gpu = false }, vm)
-    }
-    : {}
+    } : {}
   )
 
   gpu_pci = [
-    { domain = 0, bus = 1, slot = 0, function = 0 }, # vga   10de:1f15
-    { domain = 0, bus = 1, slot = 0, function = 1 }, # audio 10de:10f9
+    { domain = 0, bus = 1, slot = 0, function = 0 },
+    { domain = 0, bus = 1, slot = 0, function = 1 }
   ]
 }
 
-resource "libvirt_pool" "default" {
+resource "libvirt_pool" "context" {
   provider = libvirt.optional["active"]
 
-  name = "default"
+  name = var.context
   type = "dir"
 
   target = {
@@ -35,23 +33,32 @@ resource "libvirt_pool" "default" {
   }
 }
 
-resource "libvirt_network" "default" {
+resource "libvirt_network" "context" {
   provider = libvirt.optional["active"]
 
-  name = "default"
+  name = var.context
 
   forward = {
     mode = "nat"
   }
 
   bridge = {
-    name = "virbr0"
+    name = "virbr1"
   }
 
   ips = [
     {
-      address = "192.168.122.1"
-      prefix  = 24
+      address = "192.168.130.1"
+      netmask = "255.255.255.0"
+
+      dhcp = {
+        ranges = [
+          {
+            start = "192.168.130.2"
+            end   = "192.168.130.254"
+          }
+        ]
+      }
     }
   ]
 
@@ -63,7 +70,7 @@ resource "libvirt_volume" "rocky_10_base" {
   count = length(local.lv_vms) > 0 ? 1 : 0
 
   name = local.vm_os.filename
-  pool = libvirt_pool.default.name
+  pool = libvirt_pool.context.name
 
   target = {
     format = {
@@ -83,16 +90,22 @@ resource "libvirt_volume" "vm_disk" {
   for_each = local.lv_vms
 
   name = "${each.key}.qcow2"
-  pool = libvirt_pool.default.name
+  pool = libvirt_pool.context.name
 
   capacity      = try(each.value.size, 20)
   capacity_unit = "GiB"
 
-  target = { format = { type = "qcow2" } }
+  target = {
+    format = {
+      type = "qcow2"
+    }
+  }
 
   backing_store = {
     path   = libvirt_volume.rocky_10_base[0].path
-    format = { type = "qcow2" }
+    format = {
+      type = "qcow2"
+    }
   }
 }
 
@@ -125,9 +138,13 @@ resource "libvirt_volume" "vm_cfg" {
   for_each = local.lv_vms
 
   name = "${each.key}-cloudinit.iso"
-  pool = libvirt_pool.default.name
+  pool = libvirt_pool.context.name
 
-  target = { format = { type = "raw" } }
+  target = {
+    format = {
+      type = "iso"
+    }
+  }
 
   create = {
     content = { url = libvirt_cloudinit_disk.vm_cfg[each.key].path }
@@ -167,7 +184,7 @@ resource "libvirt_domain" "vm" {
       {
         source = {
           volume = {
-            pool = libvirt_pool.default.name,
+            pool = libvirt_pool.context.name,
             volume = libvirt_volume.vm_disk[each.key].name
           }
         }
@@ -187,7 +204,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           volume = {
-            pool = libvirt_pool.default.name,
+            pool = libvirt_pool.context.name,
             volume = libvirt_volume.vm_cfg[each.key].name
           }
         }
@@ -213,7 +230,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           bridge = {
-            bridge = libvirt_network.default.name
+            bridge = libvirt_network.context.bridge.name
           }
         }
 

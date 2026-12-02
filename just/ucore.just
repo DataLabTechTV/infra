@@ -23,6 +23,18 @@ _render_butane:
     export UCORE_KEYBOARD_LAYOUT
 
     while true; do
+        read -rp "CPU vendor [intel|*amd]: " UCORE_CPU_VENDOR
+        [ -z "$UCORE_CPU_VENDOR" ] && UCORE_CPU_VENDOR="amd"
+
+        case "$UCORE_CPU_VENDOR" in
+            intel|amd)
+                break
+                ;;
+        esac
+    done
+    export UCORE_CPU_VENDOR
+
+    while true; do
         read -rp "NVIDIA [yN]: " is_nvidia
         case "$is_nvidia" in
             y|Y)

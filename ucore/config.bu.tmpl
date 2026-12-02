@@ -1,6 +1,11 @@
 variant: fcos
 version: 1.7.0
 
+kernel_arguments:
+  should_exist:
+    - ${UCORE_CPU_VENDOR}_iommu=on
+    - iommu=pt
+
 passwd:
   groups:
     - name: libvirt

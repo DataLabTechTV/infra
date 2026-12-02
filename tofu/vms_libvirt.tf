@@ -15,6 +15,8 @@ locals {
 }
 
 resource "libvirt_pool" "default" {
+  provider = libvirt.optional["active"]
+
   name = "default"
   type = "dir"
 
@@ -34,6 +36,8 @@ resource "libvirt_pool" "default" {
 }
 
 resource "libvirt_network" "default" {
+  provider = libvirt.optional["active"]
+
   name = "default"
 
   forward = {

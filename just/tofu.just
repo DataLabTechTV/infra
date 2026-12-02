@@ -49,7 +49,7 @@ _check: _check-config _check-init
 
 _tofu action *args:
     tofu -chdir='{{tofu_dir}}' workspace select "$CONTEXT" || \
-        tofu -chdir='{tofu_dir}}' workspace new "$CONTEXT"
+        tofu -chdir='{{tofu_dir}}' workspace new "$CONTEXT"
 
     tofu -chdir='{{tofu_dir}}' \
         {{action}} \

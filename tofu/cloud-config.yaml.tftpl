@@ -8,7 +8,8 @@ users:
     hashed_passwd: "${hashed_passwd}"
     lock_passwd: false
     sudo: ALL=(ALL) NOPASSWD:ALL
-    groups: [wheel]
+    groups:
+      - wheel
     ssh_authorized_keys:
     %{ for ssh_authorized_key in ssh_authorized_keys ~}
       - "${ssh_authorized_key}"

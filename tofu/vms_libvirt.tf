@@ -265,8 +265,8 @@ resource "libvirt_domain" "vm" {
 
     hostdevs = each.value.gpu ? [
       for address in local.gpu_pci : {
+        managed = true
         subsys_pci = {
-          managed = true
           source  = { address = address }
         }
       }

@@ -42,20 +42,39 @@ storage:
           font-name=FantasqueSansM Nerd Font
           xkb-layout=${UCORE_KEYBOARD_LAYOUT}
 
-    - path: /etc/NetworkManager/system-connections/lan.nmconnection
+    - path: /etc/NetworkManager/system-connections/br0.nmconnection
       mode: 0600
       contents:
         inline: |
           [connection]
-          id=LAN
-          type=ethernet
+          id=br0
+          type=bridge
+          interface-name=br0
           autoconnect=true
-          [ethernet]
+
+          [bridge]
+          stp=false
+
           [ipv4]
           method=auto
           dhcp-send-hostname=true
+
           [ipv6]
           method=disabled
+
+    - path: /etc/NetworkManager/system-connections/br0-port.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=br0-port
+          type=ethernet
+          master=br0
+          slave-type=bridge
+          autoconnect=true
+
+          [ethernet]
+          match-device=type:ethernet
 
   links:
     - path: /etc/systemd/system/multi-user.target.wants/cockpit.service
@@ -74,6 +93,7 @@ systemd:
         ConditionPathExists=!/etc/ucore-autorebase/signed
         After=network-online.target
         Wants=network-online.target
+
         [Service]
         Type=oneshot
         StandardOutput=journal+console
@@ -81,6 +101,7 @@ systemd:
         ExecStart=/usr/bin/touch /etc/ucore-autorebase/unverified
         ExecStart=/usr/bin/systemctl disable ucore-unsigned-autorebase.service
         ExecStart=/usr/bin/systemctl reboot
+
         [Install]
         WantedBy=multi-user.target
 
@@ -93,6 +114,7 @@ systemd:
         ConditionPathExists=!/etc/ucore-autorebase/signed
         After=network-online.target
         Wants=network-online.target
+
         [Service]
         Type=oneshot
         StandardOutput=journal+console
@@ -100,5 +122,6 @@ systemd:
         ExecStart=/usr/bin/touch /etc/ucore-autorebase/signed
         ExecStart=/usr/bin/systemctl disable ucore-signed-autorebase.service
         ExecStart=/usr/bin/systemctl reboot
+
         [Install]
         WantedBy=multi-user.target

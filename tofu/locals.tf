@@ -17,19 +17,19 @@ locals {
           }
           size = 16
         },
-        # gpu = {
-        #   vm_id = 305
-        #   cpu = {
-        #     cores = 16
-        #     hotplugged = 8
-        #   }
-        #   memory = {
-        #     dedicated = 10240
-        #     floating = 10240
-        #   }
-        #   size = 150
-        #   gpu = true
-        # },
+        gpu = {
+          vm_id = 305
+          cpu = {
+            cores = 4
+            hotplugged = 4
+          }
+          memory = {
+            dedicated = 2048
+            floating = 2048
+          }
+          size = 16
+          gpu = true
+        },
       }
     }
 

@@ -7,10 +7,7 @@ locals {
   )
 
   gpu_pci = [
-    # { domain = 0, bus = 1, slot = 0, function = 0 },
-    # { domain = 0, bus = 1, slot = 0, function = 1 }
-    { domain = 0, bus = 6, slot = 16, function = 0 },
-    { domain = 0, bus = 6, slot = 17, function = 0 }
+    { domain = 0, bus = 1, slot = 0, function = 0 }
   ]
 }
 

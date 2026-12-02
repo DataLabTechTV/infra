@@ -16,7 +16,20 @@ locals {
             floating = 2048
           }
           size = 16
-        }
+        },
+        gpu = {
+          vm_id = 305
+          cpu = {
+            cores = 16
+            hotplugged = 8
+          }
+          memory = {
+            dedicated = 10240
+            floating = 10240
+          }
+          size = 150
+          gpu = true
+        },
       }
     }
 

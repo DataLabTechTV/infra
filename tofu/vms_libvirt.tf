@@ -14,12 +14,52 @@ locals {
   ]
 }
 
+resource "libvirt_pool" "default" {
+  name = "default"
+  type = "dir"
+
+  target = {
+    path = "/var/lib/libvirt/images"
+  }
+
+  create = {
+    build     = true
+    start     = true
+    autostart = true
+  }
+
+  destroy = {
+    delete = false
+  }
+}
+
+resource "libvirt_network" "default" {
+  name = "default"
+
+  forward = {
+    mode = "nat"
+  }
+
+  bridge = {
+    name = "virbr0"
+  }
+
+  ips = [
+    {
+      address = "192.168.122.1"
+      prefix  = 24
+    }
+  ]
+
+  autostart = true
+}
+
 resource "libvirt_volume" "rocky_10_base" {
   provider = libvirt.optional["active"]
   count = length(local.lv_vms) > 0 ? 1 : 0
 
   name = local.vm_os.filename
-  pool = var.libvirt_pool
+  pool = libvirt_pool.default.name
 
   target = {
     format = {
@@ -39,7 +79,7 @@ resource "libvirt_volume" "vm_disk" {
   for_each = local.lv_vms
 
   name = "${each.key}.qcow2"
-  pool = var.libvirt_pool
+  pool = libvirt_pool.default.name
 
   capacity      = try(each.value.size, 20)
   capacity_unit = "GiB"
@@ -81,7 +121,7 @@ resource "libvirt_volume" "vm_cfg" {
   for_each = local.lv_vms
 
   name = "${each.key}-cloudinit.iso"
-  pool = var.libvirt_pool
+  pool = libvirt_pool.default.name
 
   target = { format = { type = "raw" } }
 
@@ -123,7 +163,7 @@ resource "libvirt_domain" "vm" {
       {
         source = {
           volume = {
-            pool = var.libvirt_pool,
+            pool = libvirt_pool.default.name,
             volume = libvirt_volume.vm_disk[each.key].name
           }
         }
@@ -143,7 +183,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           volume = {
-            pool = var.libvirt_pool,
+            pool = libvirt_pool.default.name,
             volume = libvirt_volume.vm_cfg[each.key].name
           }
         }
@@ -169,7 +209,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           bridge = {
-            bridge = var.libvirt_bridge
+            bridge = libvirt_network.default.name
           }
         }
 

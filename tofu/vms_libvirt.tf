@@ -182,14 +182,8 @@ resource "libvirt_domain" "vm" {
 
     consoles = [
       {
-        source = {
-          pty = {
-            path = "/dev/pts/0"
-          }
-        }
         target = {
           type = "serial"
-          port = 0
         }
       }
     ]

@@ -77,7 +77,6 @@ resource "libvirt_volume" "vm_disk" {
   }
 }
 
-# 0.9.x: cloudinit_disk only renders a local ISO; upload it as a volume
 resource "libvirt_cloudinit_disk" "vm_cfg" {
   provider = libvirt.optional["active"]
   for_each = local.lv_vms

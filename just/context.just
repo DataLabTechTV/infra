@@ -12,7 +12,7 @@ set name: _ensure_state_dir
     set -euo pipefail
     source "./lib/logging.sh"
 
-    echo "{{name}}" >>"$CONTEXT_STATE_FILE"
+    echo "{{name}}" >"$CONTEXT_STATE_FILE"
     info "Context switched to '{{name}}'"
 
 # Clear context, for provision, configuration, and deployment (defaults to 'lab')

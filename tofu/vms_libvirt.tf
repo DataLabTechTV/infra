@@ -1,10 +1,9 @@
 locals {
-  lv_vms = (
-    local.contexts[var.context].hypervisor == "libvirt" ? {
-      for name, vm in local.contexts[var.context].vms :
-      name => merge({ gpu = false }, vm)
-    } : {}
-  )
+  libvirt_vms = {
+    for name, vm in local.contexts[var.context].vms:
+    name => merge({ gpu = false }, vm)
+    if contains(keys(var.hypervisors.libvirt), vm.hypervisor)
+  }
 
   gpu_pci = [
     { domain = 0, bus = 1, slot = 0, function = 0 }
@@ -12,8 +11,8 @@ locals {
 }
 
 resource "libvirt_pool" "context" {
-  provider = libvirt.optional["active"]
-  count = length(local.lv_vms) > 0 ? 1 : 0
+  for_each = toset(keys(var.hypervisors.libvirt))
+  provider = libvirt.hypervisors[each.key]
 
   name = var.context
   type = "dir"
@@ -34,11 +33,11 @@ resource "libvirt_pool" "context" {
 }
 
 resource "libvirt_volume" "rocky_10_base" {
-  provider = libvirt.optional["active"]
-  count = length(local.lv_vms) > 0 ? 1 : 0
+  for_each = toset(keys(var.hypervisors.libvirt))
+  provider = libvirt.hypervisors[each.key]
 
   name = local.vm_os.filename
-  pool = libvirt_pool.context[0].name
+  pool = libvirt_pool.context[each.key].name
 
   target = {
     format = {
@@ -54,11 +53,11 @@ resource "libvirt_volume" "rocky_10_base" {
 }
 
 resource "libvirt_volume" "vm_disk" {
-  provider = libvirt.optional["active"]
-  for_each = local.lv_vms
+  for_each = local.libvirt_vms
+  provider = libvirt.hypervisors[each.value.hypervisor]
 
   name = "${each.key}.qcow2"
-  pool = libvirt_pool.context[0].name
+  pool = libvirt_pool.context[each.value.hypervisor].name
 
   capacity      = try(each.value.size, 20)
   capacity_unit = "GiB"
@@ -70,7 +69,7 @@ resource "libvirt_volume" "vm_disk" {
   }
 
   backing_store = {
-    path   = libvirt_volume.rocky_10_base[0].path
+    path   = libvirt_volume.rocky_10_base[each.value.hypervisor].path
     format = {
       type = "qcow2"
     }
@@ -78,8 +77,8 @@ resource "libvirt_volume" "vm_disk" {
 }
 
 resource "libvirt_cloudinit_disk" "vm_cfg" {
-  provider = libvirt.optional["active"]
-  for_each = local.lv_vms
+  for_each = local.libvirt_vms
+  provider = libvirt.hypervisors[each.value.hypervisor]
 
   name = "${each.key}-cloudinit"
 
@@ -101,11 +100,11 @@ resource "libvirt_cloudinit_disk" "vm_cfg" {
 }
 
 resource "libvirt_volume" "vm_cfg" {
-  provider = libvirt.optional["active"]
-  for_each = local.lv_vms
+  for_each = local.libvirt_vms
+  provider = libvirt.hypervisors[each.value.hypervisor]
 
   name   = "${each.key}-cloudinit.iso"
-  pool   = libvirt_pool.context[0].name
+  pool   = libvirt_pool.context[each.value.hypervisor].name
 
   target = {
     format = {
@@ -121,8 +120,8 @@ resource "libvirt_volume" "vm_cfg" {
 }
 
 resource "libvirt_domain" "vm" {
-  provider = libvirt.optional["active"]
-  for_each = local.lv_vms
+  for_each = local.libvirt_vms
+  provider = libvirt.hypervisors[each.value.hypervisor]
 
   name      = each.key
   type      = "kvm"
@@ -196,7 +195,7 @@ resource "libvirt_domain" "vm" {
       {
         source = {
           volume = {
-            pool = libvirt_pool.context[0].name,
+            pool = libvirt_pool.context[each.value.hypervisor].name,
             volume = libvirt_volume.vm_disk[each.key].name
           }
         }
@@ -216,7 +215,7 @@ resource "libvirt_domain" "vm" {
 
         source = {
           volume = {
-            pool = libvirt_pool.context[0].name,
+            pool = libvirt_pool.context[each.value.hypervisor].name,
             volume = libvirt_volume.vm_cfg[each.key].name
           }
         }

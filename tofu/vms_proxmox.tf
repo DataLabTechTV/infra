@@ -1,32 +1,31 @@
 locals {
-  pm_vms = (
-    local.contexts[var.context].hypervisor == "proxmox" ? {
-      for name, vm in local.contexts[var.context].vms :
-      name => merge({ gpu = false }, vm)
-    } : {}
-  )
+  proxmox_vms = {
+    for name, vm in local.contexts[var.context].vms:
+    name => merge({ gpu = false }, vm)
+    if contains(keys(var.hypervisors.proxmox), vm.hypervisor)
+  }
 }
 
 resource "proxmox_download_file" "rocky_10_generic_cloud_qcow2_img" {
-  provider = proxmox.optional["active"]
-  count = length(local.pm_vms) > 0 ? 1 : 0
+  for_each = toset(keys(var.hypervisors.proxmox))
+  provider = proxmox.hypervisors[each.key]
 
   content_type       = "import"
   datastore_id       = "local"
   file_name          = local.vm_os.filename
-  node_name          = var.proxmox_node
+  node_name          = var.hypervisors.proxmox[each.key].node
   url                = local.vm_os.url
   checksum           = local.vm_os.sha256
   checksum_algorithm = "sha256"
 }
 
 resource "proxmox_virtual_environment_file" "vm_cfg" {
-  provider = proxmox.optional["active"]
-  for_each = local.pm_vms
+  for_each = local.proxmox_vms
+  provider = proxmox.hypervisors[each.value.hypervisor]
 
   content_type = "snippets"
   datastore_id = "local"
-  node_name    = var.proxmox_node
+  node_name    = var.hypervisors.proxmox[each.value.hypervisor].node
 
   source_raw {
     data = templatefile("cloud-config.yaml.tftpl", {
@@ -41,12 +40,12 @@ resource "proxmox_virtual_environment_file" "vm_cfg" {
 }
 
 resource "proxmox_virtual_environment_file" "vm_network_cfg" {
-  provider = proxmox.optional["active"]
-  for_each = local.pm_vms
+  for_each = local.proxmox_vms
+  provider = proxmox.hypervisors[each.value.hypervisor]
 
   content_type = "snippets"
   datastore_id = "local"
-  node_name    = var.proxmox_node
+  node_name    = var.hypervisors.proxmox[each.value.hypervisor].node
 
   source_raw {
     data = templatefile("network-config.yaml.tftpl", {
@@ -58,13 +57,13 @@ resource "proxmox_virtual_environment_file" "vm_network_cfg" {
 }
 
 resource "proxmox_hardware_mapping_pci" "gpu_vga" {
-  provider = proxmox.optional["active"]
-  count = length(local.pm_vms) > 0 ? 1 : 0
+  for_each = toset(keys(var.hypervisors.proxmox))
+  provider = proxmox.hypervisors[each.key]
 
   name = "gpu_vga"
   map = [
     {
-      node         = var.proxmox_node
+      node         = var.hypervisors.proxmox[each.key].node
       path         = "0000:01:00.0"
       id           = "10de:1f15"
       subsystem_id = "17aa:3a47"
@@ -74,13 +73,13 @@ resource "proxmox_hardware_mapping_pci" "gpu_vga" {
 }
 
 resource "proxmox_hardware_mapping_pci" "gpu_audio" {
-  provider = proxmox.optional["active"]
-  count = length(local.pm_vms) > 0 ? 1 : 0
+  for_each = toset(keys(var.hypervisors.proxmox))
+  provider = proxmox.hypervisors[each.key]
 
   name = "gpu_audio"
   map = [
     {
-      node         = var.proxmox_node,
+      node         = var.hypervisors.proxmox[each.key].node
       path         = "0000:01:00.1",
       id           = "10de:10f9",
       subsystem_id = "10de:10f9"
@@ -90,11 +89,11 @@ resource "proxmox_hardware_mapping_pci" "gpu_audio" {
 }
 
 resource "proxmox_virtual_environment_vm" "vm" {
-  provider = proxmox.optional["active"]
-  for_each = local.pm_vms
+  for_each = local.proxmox_vms
+  provider = proxmox.hypervisors[each.value.hypervisor]
 
-  node_name = var.proxmox_node
-  vm_id     = local.pm_vms[each.key].vm_id
+  node_name = var.hypervisors.proxmox[each.value.hypervisor].node
+  vm_id     = each.value.vm_id
   tags      = ["infra"]
 
   started = true
@@ -108,15 +107,15 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 
   cpu {
-    cores = try(local.pm_vms[each.key].cpu.cores, 1)
-    hotplugged = try(local.pm_vms[each.key].cpu.hotplugged, 1)
+    cores = try(each.value.cpu.cores, 1)
+    hotplugged = try(each.value.cpu.hotplugged, 1)
     type  = "host"
     numa = true
   }
 
   memory {
-    dedicated = try(local.pm_vms[each.key].memory.dedicated, 1024)
-    floating  = try(local.pm_vms[each.key].memory.floating, 1024)
+    dedicated = try(each.value.memory.dedicated, 1024)
+    floating  = try(each.value.memory.floating, 1024)
   }
 
   network_device {
@@ -126,8 +125,8 @@ resource "proxmox_virtual_environment_vm" "vm" {
   disk {
     datastore_id = "local-lvm"
     interface    = "virtio0"
-    size         = try(local.pm_vms[each.key].size, 20)
-    file_id      = proxmox_download_file.rocky_10_generic_cloud_qcow2_img[0].id
+    size         = try(each.value.size, 20)
+    file_id      = proxmox_download_file.rocky_10_generic_cloud_qcow2_img[each.value.hypervisor].id
   }
 
   operating_system {
@@ -138,9 +137,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
   hotplug = "network,disk,usb,memory,cpu"
 
   dynamic "hostpci" {
-    for_each = try(local.pm_vms[each.key].gpu, false) ? [
-      proxmox_hardware_mapping_pci.gpu_vga[0].name,
-      proxmox_hardware_mapping_pci.gpu_audio[0].name
+    for_each = try(local.proxmox_vms[each.key].gpu, false) ? [
+      proxmox_hardware_mapping_pci.gpu_vga[each.value.hypervisor].name,
+      proxmox_hardware_mapping_pci.gpu_audio[each.value.hypervisor].name
     ] : []
 
     content {

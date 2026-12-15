@@ -2,41 +2,10 @@ locals {
   // Each context is an infrastructure configuration, followed by
   // a category (e.g., vms), and one or multiple hosts.
   contexts = {
-    test = {
-      hypervisor = "libvirt"
-      vms = {
-        core = {
-          vm_id = 301
-          cpu = {
-            cores = 4
-            hotplugged = 2
-          }
-          memory = {
-            dedicated = 2048
-            floating = 2048
-          }
-          size = 16
-        },
-        gpu = {
-          vm_id = 305
-          cpu = {
-            cores = 4
-            hotplugged = 4
-          }
-          memory = {
-            dedicated = 2048
-            floating = 2048
-          }
-          size = 16
-          gpu = true
-        },
-      }
-    }
-
     lab = {
-      hypervisor = "proxmox"
       vms = {
         core = {
+          hypervisor = "libvirt-01"
           vm_id = 301
           cpu = {
             cores = 4
@@ -49,6 +18,7 @@ locals {
           size = 16
         },
         proxy = {
+          hypervisor = "libvirt-01"
           vm_id = 302
           cpu = {
             cores = 8
@@ -61,6 +31,7 @@ locals {
           size = 200
         },
         data = {
+          hypervisor = "libvirt-01"
           vm_id = 303
           cpu = {
             cores = 16
@@ -73,6 +44,7 @@ locals {
           size = 100
         },
         forge = {
+          hypervisor = "libvirt-01"
           vm_id = 304
           cpu = {
             cores = 16
@@ -85,6 +57,7 @@ locals {
           size = 200
         },
         gpu = {
+          hypervisor = "proxmox-01"
           vm_id = 305
           cpu = {
             cores = 16
@@ -98,6 +71,7 @@ locals {
           gpu = true
         },
         dev = {
+          hypervisor = "libvirt-01"
           vm_id = 306
           cpu = {
             cores = 16

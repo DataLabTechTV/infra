@@ -1,23 +1,39 @@
-provider "proxmox" {
-  alias = "optional"
-  for_each = local.contexts[var.context].hypervisor == "proxmox" ? toset(["active"]) : toset([])
+locals {
+  used_hypervisors = toset([
+    for vm in values(local.contexts[var.context].vms) : vm.hypervisor
+  ])
+}
 
-  endpoint  = var.proxmox_endpoint
-  insecure  = var.proxmox_insecure
-  api_token = "${var.proxmox_user}@pam!${var.proxmox_token_id}=${var.proxmox_token_secret}"
+provider "proxmox" {
+  alias = "hypervisors"
+
+  for_each = {
+    for id, config in var.hypervisors.proxmox :
+    id => config
+    if contains(local.used_hypervisors, id)
+  }
+
+  endpoint  = each.value.endpoint
+  insecure  = each.value.insecure
+  api_token = "${each.value.user}@pam!${each.value.token_id}=${var.hypervisor_secrets.proxmox[each.key].token_secret}"
 
   ssh {
     agent       = false
-    username    = var.proxmox_user
-    private_key = file(var.proxmox_ssh_private_key_path)
+    username    = each.value.user
+    private_key = file(pathexpand(each.value.ssh_private_key_path))
   }
 }
 
 provider "libvirt" {
-  alias = "optional"
-  for_each = local.contexts[var.context].hypervisor == "libvirt" ? toset(["active"]) : toset([])
+  alias = "hypervisors"
 
-  uri = "qemu+ssh://${var.libvirt_ssh_user}@${var.libvirt_ssh_host}:${var.libvirt_ssh_port}/system?keyfile=${var.libvirt_ssh_private_key_path}"
+  for_each = {
+    for id, config in var.hypervisors.libvirt :
+    id => config
+    if contains(local.used_hypervisors, id)
+  }
+
+  uri = "qemu+ssh://${each.value.ssh_user}@${each.value.ssh_host}:${each.value.ssh_port}/system?keyfile=${pathexpand(each.value.ssh_private_key_path)}&known_hosts_verify=ignore"
 }
 
 provider "random" {}

@@ -1,75 +1,88 @@
 variable "context" {
   type        = string
-  description = "Deployment context"
+  description = "Deployment context definiting an infrastructure environment."
   default     = "lab"
-}
-
-variable "proxmox_endpoint" {
-  type        = string
-  description = "Proxmox VE endpoint URL"
-}
-
-variable "proxmox_insecure" {
-  type        = bool
-  description = "Proxmox VE endpoint insecure TLS"
-  default     = false
-}
-
-
-variable "proxmox_node" {
-  type        = string
-  description = "Proxmox VE node name"
-  default     = "pve"
-}
-
-variable "proxmox_user" {
-  type        = string
-  description = "Proxmox VE PAM user without realm"
-  default     = "terraform"
-}
-
-variable "proxmox_token_id" {
-  type        = string
-  description = "Proxmox VE API token ID"
-}
-
-variable "proxmox_token_secret" {
-  type        = string
-  description = "Proxmox VE API token secret"
-  sensitive   = true
-}
-
-variable "proxmox_ssh_private_key_path" {
-  type        = string
-  description = "Path to the SSH private key used to access Proxmox VE"
-  default     = "~/.ssh/proxmox"
 }
 
 variable "vm_ssh_public_key_path" {
   type        = string
-  description = "Path to the SSH public key used to access the VMs"
+  description = "Path to the SSH public key used to access the VMs."
   default     = "~/.ssh/vms.pub"
 }
 
-variable "libvirt_ssh_host" {
-  type        = string
-  description = "Libvirt hypervisor SSH host"
+variable "hypervisors" {
+  description = "Hypervisor configurations grouped by implementation."
+
+  type = object({
+    proxmox = map(object({
+      endpoint             = string
+      insecure             = optional(bool, false)
+      node                 = optional(string, "pve")
+      user                 = optional(string, "terraform")
+      token_id             = string
+      ssh_private_key_path = optional(string, "~/.ssh/proxmox")
+    }))
+
+    libvirt = map(object({
+      ssh_host             = string
+      ssh_port             = optional(number, 22)
+      ssh_user             = optional(string, "core")
+      ssh_private_key_path = optional(string, "~/.ssh/libvirt")
+    }))
+  })
+
+  validation {
+    condition = alltrue([
+      for h in values(var.hypervisors.proxmox) :
+      can(regex("^https://", h.endpoint)) &&
+      trimspace(h.token_id) != "" &&
+      trimspace(h.node) != "" &&
+      trimspace(h.user) != ""
+    ])
+
+    error_message = "Proxmox configurations require a valid HTTPS endpoint, token ID, node, and user."
+  }
+
+  validation {
+    condition = alltrue([
+      for h in values(var.hypervisors.libvirt) :
+      trimspace(h.ssh_host) != "" &&
+      h.ssh_port >= 1 &&
+      h.ssh_port <= 65535 &&
+      trimspace(h.ssh_user) != ""
+    ])
+
+    error_message = "Libvirt configurations require a valid SSH host, port, and user."
+  }
 }
 
-variable "libvirt_ssh_port" {
-  type        = number
-  description = "Libvirt hypervisor SSH port"
-  default     = 22
+variable "hypervisor_secrets" {
+  description = "Sensitive hypervisor credentials."
+  sensitive   = true
+
+  type = object({
+    proxmox = map(object({
+      token_secret = string
+    }))
+  })
+
+  validation {
+    condition = alltrue([
+      for secret in values(var.hypervisor_secrets.proxmox) :
+      trimspace(secret.token_secret) != ""
+    ])
+
+    error_message = "Proxmox token secrets must not be empty."
+  }
 }
 
-variable "libvirt_ssh_user" {
-  type        = string
-  description = "Libvirt hypervisor SSH user"
-  default     = "core"
-}
+check "proxmox_secrets" {
+  assert {
+    condition = alltrue([
+      for name in keys(var.hypervisors.proxmox) :
+      contains(keys(var.hypervisor_secrets.proxmox), name)
+    ])
 
-variable "libvirt_ssh_private_key_path" {
-  type        = string
-  description = "Path to the SSH private key used to access the Libvirt hypervisor"
-  default     = "~/.ssh/dltcore"
+    error_message = "Every Proxmox hypervisor must have a corresponding secret."
+  }
 }

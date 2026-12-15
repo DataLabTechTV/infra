@@ -124,9 +124,9 @@ The =lab= context is running on two nodes, =mrfusion= and =delorean=. Each host 
 
 Free resources for host OS:
 
-+ CPU  :: 6 cores
-+ RAM  :: 8 GiB
-+ Disk :: 388 GiB
++ *CPU:* 6 cores
++ *RAM:* 8 GiB
++ *Disk:* 388 GiB
 
 *** delorean
 | *VM*     | *Host* | *vCPUs* | *RAM*    | *HDD*     | *Services*                          |
@@ -137,9 +137,9 @@ Free resources for host OS:
 
 Free resources for host OS:
 
-+ CPU  :: 0 cores
-+ RAM  :: 8 GiB
-+ Disk :: 907 GiB (system) and 804 GiB (storage)
++ *CPU:* 0 cores
++ *RAM:* 8 GiB
++ *Disk:* 907 GiB (system) and 804 GiB (storage)
 
 * Ingress
 Ingress will be done through Traefik, so here we plan the hostnames and their mappings. As a rule-of-thumb, hostnames will live under the =.<context>.lan= domain (e.g., =.lab.lan=).

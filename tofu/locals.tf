@@ -25,8 +25,8 @@ locals {
             hotplugged = 4
           }
           memory = {
-            dedicated = 2048
-            floating  = 2048
+            dedicated = 4096
+            floating  = 4096
           }
           size = 200
         },
@@ -34,8 +34,8 @@ locals {
           hypervisor = "libvirt-01"
           vm_id = 303
           cpu = {
-            cores = 16
-            hotplugged = 4
+            cores = 12
+            hotplugged = 8
           }
           memory = {
             dedicated = 6144
@@ -51,8 +51,8 @@ locals {
             hotplugged = 8
           }
           memory = {
-            dedicated = 7168
-            floating  = 7168
+            dedicated = 12288
+            floating  = 12288
           }
           size = 200
         },
@@ -61,11 +61,11 @@ locals {
           vm_id = 305
           cpu = {
             cores = 16
-            hotplugged = 8
+            hotplugged = 16
           }
           memory = {
-            dedicated = 10240
-            floating = 10240
+            dedicated = 26624
+            floating = 26624
           }
           size = 150
           gpu = true
@@ -74,7 +74,7 @@ locals {
           hypervisor = "libvirt-01"
           vm_id = 306
           cpu = {
-            cores = 16
+            cores = 8
             hotplugged = 4
           }
           memory = {

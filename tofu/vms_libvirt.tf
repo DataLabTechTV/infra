@@ -128,7 +128,8 @@ resource "libvirt_domain" "vm" {
   running   = true
   autostart = false
 
-  vcpu        = try(each.value.cpu.cores, 1)
+  vcpu         = try(each.value.cpu.cores, 1)
+  vcpu_current = try(each.value.cpu.hotplugged, 1)
 
   memory      = try(each.value.memory.dedicated, 1024)
   memory_unit = "MiB"

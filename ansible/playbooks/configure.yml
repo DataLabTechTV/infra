@@ -87,6 +87,9 @@
       become: true
       when: nvidia | default(false)
       block:
+        - name: Reboot if required
+          ansible.builtin.meta: flush_handlers
+
         - name: Add NVIDIA Container Toolkit repository
           ansible.builtin.yum_repository:
             name: nvidia-container-toolkit

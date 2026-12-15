@@ -109,18 +109,39 @@ Dependencies are as follows:
 This repo can contain more than one deployment, each one being assigned a specific topology and subset of services.
 
 ** Lab
-|     *VM* | *Host*  | *vCPUs* | *RAM*    | *HDD*     | *Services*                          |
-|--------+-------+-------+--------+---------+-----------------------------------|
-|    301 | core  |     2 | 2 GiB  | 16 GiB  | coredns, step-ca                  |
-|    302 | proxy |     4 | 2 GiB  | 200 GiB | artifact-keeper, traefik          |
-|    303 | data  |     4 | 6 GiB  | 100 GiB | openbao, postgres, rustfs         |
-|    304 | forge |     8 | 7 GiB  | 200 GiB | forgejo, forgejo-runner           |
-|    305 | gpu   |     8 | 10 GiB | 150 GiB | llama-server, bifrost, open-webui |
-|    306 | dev   |     4 | 2 GiB  | 50 GiB  | pi-sandbox                        |
-|--------+-------+-------+--------+---------+-----------------------------------|
-| *Totals* | 6     |    30 | 29 GiB | 716 GiB | 13                                |
+The =lab= context is running on two nodes, =mrfusion= and =delorean=. Each host OS is different. The first host, =mrfusion=, runs [[https://github.com/DataLabTechTV/dltcore][dltcore]], a custom bootc image based on uCore HCI, with Cockpit and libvirt enabled out-of-the-box, and Grafana PCP installed and configured, with a dashboard to monitor libvirt VMs. The second host, =delorean=, simply runs Proxmox. Despite the cattle versus pets philosophy, the heterogeneity is a helpful tool for learning in a homelab.
 
-*Note:* For now, I'm using a fixed amount of memory, but there are really two values we can set, if we decide to use ballooning, and make the RAM size float. I'm also overcommitting vCPUs (30 out of 16) and stretching the RAM quite thin (29 GiB out of 32 GiB, with 3 GiB for Proxmox).
+*** mrfusion
+|     *VM* | *Host*  | *vCPUs* |    *RAM* |     *HDD* | *Services*                          |
+|        |       |       |    <r> |     <r> |                                   |
+|--------+-------+-------+--------+---------+-----------------------------------|
+|    301 | core  |     2 |  2 GiB |  16 GiB | coredns, step-ca                  |
+|    302 | proxy |     4 |  4 GiB | 200 GiB | artifact-keeper, traefik          |
+|    303 | data  |     8 |  6 GiB | 100 GiB | openbao, postgres, rustfs         |
+|    304 | forge |     8 | 12 GiB | 200 GiB | forgejo, forgejo-runner           |
+|    306 | dev   |     4 |  2 GiB |  50 GiB | pi-sandbox                        |
+|--------+-------+-------+--------+---------+-----------------------------------|
+| *Totals* | 5     |    26 | 26 GiB | 566 GiB | 10                                |
+
+Free resources for host OS:
+
++ CPU  :: 6 cores
++ RAM  :: 8 GiB
++ Disk :: 388 GiB
+
+*** delorean
+| *VM*     | *Host* | *vCPUs* |    *RAM* |     *HDD* | *Services*                          |
+|        |      |       |    <r> |     <r> |                                   |
+|--------+------+-------+--------+---------+-----------------------------------|
+| 305    | gpu  |    16 | 26 GiB | 150 GiB | llama-server, bifrost, open-webui |
+|--------+------+-------+--------+---------+-----------------------------------|
+| *Totals* | 1    |    16 | 26 GiB | 150 GiB | 3                                 |
+
+Free resources for host OS:
+
++ CPU  :: 0 cores
++ RAM  :: 8 GiB
++ Disk :: 907 GiB (system) and 804 GiB (storage)
 
 * Ingress
 Ingress will be done through Traefik, so here we plan the hostnames and their mappings. As a rule-of-thumb, hostnames will live under the =.<context>.lan= domain (e.g., =.lab.lan=).

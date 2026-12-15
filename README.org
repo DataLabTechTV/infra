@@ -139,7 +139,9 @@ Free resources for host OS:
 
 + *CPU:* 0 cores
 + *RAM:* 8 GiB
-+ *Disk:* 907 GiB (system) and 804 GiB (storage)
++ *Disk*
+  - *System:* 907 GiB
+  - *Storage:* 804 GiB
 
 * Ingress
 Ingress will be done through Traefik, so here we plan the hostnames and their mappings. As a rule-of-thumb, hostnames will live under the =.<context>.lan= domain (e.g., =.lab.lan=).

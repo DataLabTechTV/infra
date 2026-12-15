@@ -52,8 +52,8 @@ deployment_order:
   - rustfs
   - forgejo
   - forgejo-runner
-  - artifact-keeper
   - traefik
+  - artifact-keeper
   - coredns
   - llama-server
   - embedding-server

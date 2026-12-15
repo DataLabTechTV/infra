@@ -112,16 +112,15 @@ This repo can contain more than one deployment, each one being assigned a specif
 The =lab= context is running on two nodes, =mrfusion= and =delorean=. Each host OS is different. The first host, =mrfusion=, runs [[https://github.com/DataLabTechTV/dltcore][dltcore]], a custom bootc image based on uCore HCI, with Cockpit and libvirt enabled out-of-the-box, and Grafana PCP installed and configured, with a dashboard to monitor libvirt VMs. The second host, =delorean=, simply runs Proxmox. Despite the cattle versus pets philosophy, the heterogeneity is a helpful tool for learning in a homelab.
 
 *** mrfusion
-|     *VM* | *Host*  | *vCPUs* |    *RAM* |     *HDD* | *Services*                          |
-|        |       |       |    <r> |     <r> |                                   |
-|--------+-------+-------+--------+---------+-----------------------------------|
-|    301 | core  |     2 |  2 GiB |  16 GiB | coredns, step-ca                  |
-|    302 | proxy |     4 |  4 GiB | 200 GiB | artifact-keeper, traefik          |
-|    303 | data  |     8 |  6 GiB | 100 GiB | openbao, postgres, rustfs         |
-|    304 | forge |     8 | 12 GiB | 200 GiB | forgejo, forgejo-runner           |
-|    306 | dev   |     4 |  2 GiB |  50 GiB | pi-sandbox                        |
-|--------+-------+-------+--------+---------+-----------------------------------|
-| *Totals* | 5     |    26 | 26 GiB | 566 GiB | 10                                |
+|     *VM* | *Host*  | *vCPUs* | *RAM*    | *HDD*     | *Services*                  |
+|--------+-------+-------+--------+---------+---------------------------|
+|    301 | core  |     2 | 2 GiB  | 16 GiB  | coredns, step-ca          |
+|    302 | proxy |     4 | 4 GiB  | 200 GiB | artifact-keeper, traefik  |
+|    303 | data  |     8 | 6 GiB  | 100 GiB | openbao, postgres, rustfs |
+|    304 | forge |     8 | 12 GiB | 200 GiB | forgejo, forgejo-runner   |
+|    306 | dev   |     4 | 2 GiB  | 50 GiB  | pi-sandbox                |
+|--------+-------+-------+--------+---------+---------------------------|
+| *Totals* | 5     |    26 | 26 GiB | 566 GiB | 10                        |
 
 Free resources for host OS:
 
@@ -130,8 +129,7 @@ Free resources for host OS:
 + Disk :: 388 GiB
 
 *** delorean
-| *VM*     | *Host* | *vCPUs* |    *RAM* |     *HDD* | *Services*                          |
-|        |      |       |    <r> |     <r> |                                   |
+| *VM*     | *Host* | *vCPUs* | *RAM*    | *HDD*     | *Services*                          |
 |--------+------+-------+--------+---------+-----------------------------------|
 | 305    | gpu  |    16 | 26 GiB | 150 GiB | llama-server, bifrost, open-webui |
 |--------+------+-------+--------+---------+-----------------------------------|

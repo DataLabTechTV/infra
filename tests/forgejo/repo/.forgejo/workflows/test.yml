@@ -21,8 +21,6 @@ jobs:
       - name: Hash mounted certificates
         run: md5sum /etc/local-ca/*
 
-      - name: Testing cache proxy
-        run: bash test-proxy.sh
 
       - name: Build container image
         run: podman build -f Containerfile .

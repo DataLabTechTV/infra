@@ -7,7 +7,8 @@ bifrost:
       name: host-a-ornith
       model: ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M
       fallbacks:
-        - host-b/prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0
+        - provider: host-b
+          model: prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0
         - default
       gpu:
         power_usage_w: 70
@@ -21,7 +22,8 @@ bifrost:
       name: host-b-bonsai-2
       model: prism-ml/Ternary-Bonsai-2-27B-gguf:PQ2_0
       fallbacks:
-        - host-a/ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M
+        - provider: host-a
+          model: ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M
         - default
       gpu:
         power_usage_w: 15

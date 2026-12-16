@@ -163,14 +163,20 @@
           "weight": 1.0,
           "fallbacks": [
 
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
+          {%- for fallback in bifrost.providers[provider].fallbacks %}
+          {%- if fallback == 'default' %}
 
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ context }}",
+              "model": "{{ llama_server_alias }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- else %}
 
-            "{{ model }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ fallback.provider }}",
+              "model": "{{ fallback.model }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- endif %}
           {%- endfor %}
@@ -199,14 +205,20 @@
           "weight": 1.0,
           "fallbacks": [
 
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
+          {%- for fallback in bifrost.providers[provider].fallbacks %}
+          {%- if fallback == 'default' %}
 
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ context }}",
+              "model": "{{ llama_server_alias }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- else %}
 
-            "{{ model }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ fallback.provider }}",
+              "model": "{{ fallback.model }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- endif %}
           {%- endfor %}
@@ -235,14 +247,20 @@
           "weight": 1.0,
           "fallbacks": [
 
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
+          {%- for fallback in bifrost.providers[provider].fallbacks %}
+          {%- if fallback == 'default' %}
 
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ context }}",
+              "model": "{{ llama_server_alias }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- else %}
 
-            "{{ model }}"{% if not loop.last %},{% endif %}
+            {
+              "provider": "{{ fallback.provider }}",
+              "model": "{{ fallback.model }}"
+            }{% if not loop.last %},{% endif %}
 
           {%- endif %}
           {%- endfor %}

@@ -37,11 +37,9 @@
     "{{ provider }}": {
       "keys": [
         {
-          "name": "{{ config.name }}",
+          "name": "default",
           "value": "dummy",
-          "models": [
-            "{{ config.model }}"
-          ],
+          "models": ["*"],
           "weight": 1.0
         }
       ],
@@ -65,11 +63,9 @@
     "{{ context }}": {
       "keys": [
         {
-          "name": "{{ context }}-gemma",
+          "name": "default",
           "value": "dummy",
-          "models": [
-            "{{ llama_server_alias }}"
-          ],
+          "models": ["*"],
           "weight": 1.0
         }
       ],
@@ -92,11 +88,9 @@
     "{{ context }}-embedding": {
       "keys": [
         {
-          "name": "{{ context }}-nomic",
+          "name": "default",
           "value": "dummy",
-          "models": [
-            "{{ embedding_server_alias }}"
-          ],
+          "models": ["*"],
           "weight": 1.0
         }
       ],

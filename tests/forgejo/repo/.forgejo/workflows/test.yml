@@ -21,6 +21,10 @@ jobs:
       - name: Hash mounted certificates
         run: md5sum /etc/local-ca/*
 
+      - name: Podman info
+        run: |
+          podman info --format '{{.Host.ServiceIsRemote}}'
+          podman info --format '{{.Registries}}'
 
       - name: Build container image
         run: podman build -f Containerfile .

@@ -8,6 +8,14 @@
   when: pki_bootstrap
   notify: "Restart {{ quadlet }}"
 
+- name: "Copy container mounts config"
+  ansible.builtin.copy:
+    src: "{{ quadlet_dir }}/config/mounts.conf"
+    dest: "/etc/containers/mounts.conf"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Enable Podman socket
   ansible.builtin.systemd_service:
     name: podman.socket

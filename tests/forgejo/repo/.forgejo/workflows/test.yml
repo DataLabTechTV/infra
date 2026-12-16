@@ -23,6 +23,7 @@ jobs:
 
       - name: Podman info
         run: |
+          find /run -name podman.sock
           podman info --format '{{.Host.ServiceIsRemote}}'
           podman info --format '{{.Registries}}'
 

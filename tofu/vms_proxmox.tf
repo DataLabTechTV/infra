@@ -97,7 +97,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
   tags      = ["infra"]
 
   started = true
-  on_boot = false
+  on_boot = try(each.value.autostart, false)
 
   agent {
     enabled = true

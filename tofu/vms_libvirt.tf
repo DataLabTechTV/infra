@@ -126,7 +126,7 @@ resource "libvirt_domain" "vm" {
   name      = each.key
   type      = "kvm"
   running   = true
-  autostart = false
+  autostart = try(each.value.autostart, false)
 
   vcpu         = try(each.value.cpu.cores, 1)
   vcpu_current = try(each.value.cpu.hotplugged, 1)

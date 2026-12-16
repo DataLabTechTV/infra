@@ -16,6 +16,7 @@ locals {
             floating = 2048
           }
           size = 16
+          autostart = true
         },
         proxy = {
           hypervisor = "libvirt-01"
@@ -29,6 +30,7 @@ locals {
             floating  = 4096
           }
           size = 200
+          autostart = true
         },
         data = {
           hypervisor = "libvirt-01"
@@ -42,6 +44,7 @@ locals {
             floating  = 6144
           }
           size = 100
+          autostart = true
         },
         forge = {
           hypervisor = "libvirt-01"
@@ -55,6 +58,7 @@ locals {
             floating  = 12288
           }
           size = 200
+          autostart = true
         },
         gpu = {
           hypervisor = "proxmox-01"
@@ -69,6 +73,7 @@ locals {
           }
           size = 150
           gpu = true
+          autostart = true
         },
         dev = {
           hypervisor = "libvirt-01"
@@ -82,6 +87,7 @@ locals {
             floating = 2048
           },
           size = 50
+          autostart = true
         }
       }
     }

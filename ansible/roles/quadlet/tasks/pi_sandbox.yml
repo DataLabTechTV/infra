@@ -2,11 +2,11 @@
   ansible.builtin.set_fact:
     llama_server_host: >-
       {{
-        groups['lab']
-        | map('extract', hostvars)
-        | selectattr('quadlets', 'contains', 'llama-server')
-        | map(attribute='inventory_hostname')
-        | first
+        groups[context]
+          | map('extract', hostvars)
+          | selectattr('quadlets', 'contains', 'llama-server')
+          | map(attribute='inventory_hostname')
+          | first
       }}
 
 - name: Set bifrost host
@@ -14,10 +14,10 @@
     bifrost_host: >-
       {{
         groups[context]
-        | map('extract', hostvars)
-        | selectattr('quadlets', 'contains', 'bifrost')
-        | map(attribute='inventory_hostname')
-        | first
+          | map('extract', hostvars)
+          | selectattr('quadlets', 'contains', 'bifrost')
+          | map(attribute='inventory_hostname')
+          | first
       }}
 
 - name: Gather facts from the llama-server host

@@ -1,2 +1,13 @@
+- name: Set bifrost host
+  ansible.builtin.set_fact:
+    bifrost_host: >-
+      {{
+        groups[context]
+          | map('extract', hostvars)
+          | selectattr('quadlets', 'contains', 'bifrost')
+          | map(attribute='inventory_hostname')
+          | first
+      }}
+
 - name: Deploy Open WebUI templates
   ansible.builtin.include_tasks: templates.yml

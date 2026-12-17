@@ -128,7 +128,7 @@
       "targets": [
 
       {%- for complexity, routing in bifrost.routing.complexity.items() %}
-        {%- set config = llm.models[routing.model] %}
+      {%- set config = llm.models[routing.model] %}
 
         {
           "tier": "{{ complexity | upper }}",
@@ -136,18 +136,21 @@
           "model": "{{ config.model }}",
           "weight": 1.0,
 
-          {%- if fallbacks %}
+          {%- if routing.fallbacks %}
 
           "fallbacks": [
 
           {%- for fallback_model in routing.fallbacks %}
-            {%- set fallback_config = llm.models[fallback_model] %}
+          {%- set fallback_config = llm.models[fallback_model] %}
 
             "{{ fallback_config.provider }}/{{ fallback_config.model }}"{{ "," if not loop.last }}
 
           {%- endfor %}
 
           ]
+
+          {%- endif %}
+
         }{{ "," if not loop.last }}
 
       {%- endfor %}
@@ -163,8 +166,12 @@
 
   "governance": {
     "pricing_overrides": [
+
     {%- for model in bifrost.models %}
-      {%- set config = llm.models[model] %}
+    {%- set config = llm.models[model] %}
+
+      {%- if config.metrics %}
+
       {%-
         set total_power_kw = (
                 config.metrics.gpu.power_usage_w +
@@ -179,10 +186,10 @@
       %}
 
       {
-        "id": "{{ config.name }}-pricing",
-        "name": "{{ config.name | replace('-', ' ') | title }} Pricing",
+        "id": "{{ model }}-pricing",
+        "name": "{{ model | replace('-', ' ') | title }} Pricing",
         "scope_kind": "provider",
-        "provider_id": "{{ provider }}",
+        "provider_id": "{{ config.provider }}",
         "match_type": "exact",
         "pattern": "{{ config.model }}",
         "request_types": [
@@ -190,7 +197,10 @@
           "chat_completion_stream"
         ],
         "pricing_patch": "{ \"input_cost_per_token\": {{ cost_per_token }}, \"output_cost_per_token\": {{ cost_per_token }} }"
-      },
+      }{{ "," if not loop.last }}
+
+      {%- endif %}
+
     {%- endfor %}
 
     ]

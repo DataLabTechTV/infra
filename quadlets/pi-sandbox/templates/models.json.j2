@@ -1,5 +1,8 @@
 {
   "providers": {
+
+    {%- if bifrost_host %}
+
     "bifrost": {
       "baseUrl": "http://{{ hostvars[bifrost_host].ansible_facts.fqdn }}:4040/v1",
       "api": "openai-completions",
@@ -8,19 +11,47 @@
         {
           "id": "auto"
         },
-        {
-          "id": "{{ context }}/{{ llama_server_alias }}"
-        },
 
-        {%- for provider, config in (bifrost.providers | default({})).items() %}
+        {%- for model in bifrost.models %}
+        {%- set config = llm.models[model.id] }
 
         {
-          "id": "{{ provider }}/{{ config.model }}"
-        }{% if not loop.last %},{% endif %}
+          "id": "{{ config.provider }}/{{ config.model }}"
+        }{{ "," if not loop.last }}
 
         {%- endfor %}
 
       ]
     }
+
+  {%- endif %}
+
+  {%- for provider, models in pi.extra_models
+      | default([])
+      | map('extract', llm.models)
+      | sort(attribute='provider')
+      | groupby('provider') %}
+
+  {{ "," if bifrost_host and loop.first }}
+
+  "{{ provider }}": {
+    "baseUrl": "{{ llm.providers[provider].endpoint }}/v1",
+    "api": "openai-completions",
+    "apiKey": "none",
+    "models": [
+
+      {%- for model in models %}
+
+      {
+        "id": "{{ model.model }}"
+      }{{ "," if not loop.last }}
+
+      {%- endfor %}
+
+    ]
+  }{{ "," if not loop.last }}
+
+  {%- endfor %}
+
   }
 }

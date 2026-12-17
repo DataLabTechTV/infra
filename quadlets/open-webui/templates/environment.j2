@@ -1,9 +1,9 @@
 ENABLE_PERSISTENT_CONFIG=False
 
-OPENAI_API_BASE_URLS=http://bifrost:8080/v1
+OPENAI_API_BASE_URLS={% if bifrost_host %}http://{{ hostvars[bifrost_host].ansible_facts.fqdn }}:4040/v1{% endif %}
 
-OPENAI_API_CONFIGS={"0":{"enable":true,"model_ids":["auto","{{ context }}/{{ llama_server_alias }}"{%-
-    for provider, config in (bifrost.providers | default({})).items()
-%},"{{ provider }}/{{ config.model }}"
-{%- endfor %}
-]}}
+OPENAI_API_CONFIGS={"0":{"enable":true,"model_ids":[{% if bifrost_host %}"auto"{% for model in bifrost.models %}{% set config = llm.models[model.id] %},"{{ config.provider }}/{{ config.model }}"{% endfor %}{% endif %}{% for provider, models in openwebui.extra_models
+    | default([])
+    | map('extract', llm.models)
+    | sort(attribute='provider')
+    | groupby('provider') %}{% for model in models %}{{ "," if bifrost_host or not loop.first or not loop.parent.first }}"{% if not bifrost_host %}{{ provider }}/{% endif %}{{ model.model }}"{% endfor %}{% endfor %}]}}

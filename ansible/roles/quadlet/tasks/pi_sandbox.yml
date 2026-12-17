@@ -13,7 +13,7 @@
   ansible.builtin.set_fact:
     bifrost_host: >-
       {{
-        groups['lab']
+        groups[context]
         | map('extract', hostvars)
         | selectattr('quadlets', 'contains', 'bifrost')
         | map(attribute='inventory_hostname')

@@ -32,6 +32,8 @@ forgejo_admin_email: "forgejo@forge.lan"
 
 artifact_keeper_addr: "https://artifacts.lab.lan"
 
+llama_server_addr: "https://llm.lab.lan"
+
 
 # --- configure ---
 

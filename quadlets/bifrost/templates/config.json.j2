@@ -32,7 +32,12 @@
   },
 
   "providers": {
-    {%- for provider, config in (bifrost.providers | default({})).items() %}
+    {%- for provider in bifrost.models
+        | map('extract', llm.models)
+        | map(attribute='provider')
+        | unique %}
+
+    {%- set config = llm.providers[provider] %}
 
     "{{ provider }}": {
       "keys": [
@@ -58,32 +63,8 @@
         }
       }
     },
-    {% endfor %}
 
-    "{{ context }}": {
-      "keys": [
-        {
-          "name": "default",
-          "value": "dummy",
-          "models": ["*"],
-          "weight": 1.0
-        }
-      ],
-      "network_config": {
-        "base_url": "http://llama-server:8080",
-        "allow_private_network": true,
-        "default_request_timeout_in_seconds": 300,
-        "max_retries": 2
-      },
-      "custom_provider_config": {
-        "base_provider_type": "openai",
-        "allowed_requests": {
-          "list_models": true,
-          "chat_completion": true,
-          "chat_completion_stream": true
-        }
-      }
-    },
+    {%- endfor %}
 
     "{{ context }}-embedding": {
       "keys": [
@@ -145,113 +126,31 @@
         ]
       },
       "targets": [
-      {%- set provider = bifrost.complexity.simple %}
-      {%- if provider == 'default' %}
+
+      {%- for complexity, routing in bifrost.routing.complexity.items() %}
+        {%- set config = llm.models[routing.model] %}
 
         {
-          "tier": "SIMPLE",
-          "provider": "{{ context }}",
-          "model": "{{ llama_server_alias }}",
-          "weight": 1.0
-        },
-
-      {%- else %}
-
-        {
-          "tier": "SIMPLE",
-          "provider": "{{ provider }}",
-          "model": "{{ bifrost.providers[provider].model }}",
+          "tier": "{{ complexity | upper }}",
+          "provider": "{{ config.provider }}",
+          "model": "{{ config.model }}",
           "weight": 1.0,
+
+          {%- if fallbacks %}
+
           "fallbacks": [
 
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
+          {%- for fallback_model in routing.fallbacks %}
+            {%- set fallback_config = llm.models[fallback_model] %}
 
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
+            "{{ fallback_config.provider }}/{{ fallback_config.model }}"{{ "," if not loop.last }}
 
-          {%- else %}
-
-            "{{ model }}"{% if not loop.last %},{% endif %}
-
-          {%- endif %}
           {%- endfor %}
 
           ]
-        },
+        }{{ "," if not loop.last }}
 
-      {%- endif %}
-
-      {%- set provider = bifrost.complexity.medium %}
-      {%- if provider == 'default' %}
-
-        {
-          "tier": "MEDIUM",
-          "provider": "{{ context }}",
-          "model": "{{ llama_server_alias }}",
-          "weight": 1.0
-        },
-
-      {%- else %}
-
-        {
-          "tier": "MEDIUM",
-          "provider": "{{ provider }}",
-          "model": "{{ bifrost.providers[provider].model }}",
-          "weight": 1.0,
-          "fallbacks": [
-
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
-
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
-
-          {%- else %}
-
-            "{{ model }}"{% if not loop.last %},{% endif %}
-
-          {%- endif %}
-          {%- endfor %}
-
-          ]
-        },
-
-      {%- endif %}
-
-      {%- set provider = bifrost.complexity.complex %}
-      {%- if provider == 'default' %}
-
-        {
-          "tier": "COMPLEX",
-          "provider": "{{ context }}",
-          "model": "{{ llama_server_alias }}",
-          "weight": 1.0
-        }
-
-      {%- else %}
-
-        {
-          "tier": "COMPLEX",
-          "provider": "{{ provider }}",
-          "model": "{{ bifrost.providers[provider].model }}",
-          "weight": 1.0,
-          "fallbacks": [
-
-          {%- for model in bifrost.providers[provider].fallbacks %}
-          {%- if model == 'default' %}
-
-            "{{ context }}/{{ llama_server_alias }}"{% if not loop.last %},{% endif %}
-
-          {%- else %}
-
-            "{{ model }}"{% if not loop.last %},{% endif %}
-
-          {%- endif %}
-          {%- endfor %}
-
-          ]
-        }
-
-      {%- endif %}
+      {%- endfor %}
 
       ],
       "routing": {
@@ -264,17 +163,19 @@
 
   "governance": {
     "pricing_overrides": [
-    {%- for provider, config in (bifrost.providers | default({})).items() %}
+    {%- for model in bifrost.models %}
+      {%- set config = llm.models[model] %}
       {%-
         set total_power_kw = (
-                config.gpu.power_usage_w +
-                config.cpu.usage * config.cpu.max_power_w
+                config.metrics.gpu.power_usage_w +
+                config.metrics.cpu.usage *
+                config.metrics.cpu.max_power_w
             ) / 1000
       %}
       {%-
         set cost_per_token =
             (total_power_kw * electricity_cost_kwh) /
-            (config.tok_s * 3600)
+            (config.metrics.tok_s * 3600)
       %}
 
       {
@@ -292,19 +193,6 @@
       },
     {%- endfor %}
 
-      {
-        "id": "{{ context }}-gemma-pricing",
-        "name": "{{ context | title }} Gemma Pricing",
-        "scope_kind": "provider",
-        "provider_id": "{{ context }}",
-        "match_type": "exact",
-        "pattern": "{{ llama_server_alias }}",
-        "request_types": [
-          "chat_completion",
-          "chat_completion_stream"
-        ],
-        "pricing_patch": "{\"input_cost_per_token\":0.00000018056,\"output_cost_per_token\":0.00000018056}"
-      }
     ]
   },
 

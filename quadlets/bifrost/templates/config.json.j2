@@ -134,10 +134,8 @@
           "tier": "{{ complexity | upper }}",
           "provider": "{{ config.provider }}",
           "model": "{{ config.model }}",
-          "weight": 1.0,
-
-          {%- if routing.fallbacks %}
-
+          "weight": 1.0
+          {%- if routing.fallbacks | default([]) %},
           "fallbacks": [
 
           {%- for fallback_model in routing.fallbacks %}
@@ -170,7 +168,7 @@
     {%- for model in bifrost.models %}
     {%- set config = llm.models[model] %}
 
-      {%- if config.metrics %}
+      {%- if config.metrics | default([]) %}
 
       {%-
         set total_power_kw = (

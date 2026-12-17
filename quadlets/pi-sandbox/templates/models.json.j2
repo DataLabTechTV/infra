@@ -13,7 +13,7 @@
         },
 
         {%- for model in bifrost.models %}
-        {%- set config = llm.models[model.id] }
+        {%- set config = llm.models[model] }
 
         {
           "id": "{{ config.provider }}/{{ config.model }}"

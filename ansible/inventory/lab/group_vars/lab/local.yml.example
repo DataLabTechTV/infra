@@ -1,10 +1,8 @@
 electricity_cost_kwh: 0.20
 
-default_model_id: "{{ llama_server_alias.split('/')[-1].split('-')[0] }}"
-
 llm:
   providers:
-    "{{ context }}":
+    default:
       endpoint: "{{ llama_server_addr }}"
 
     host-a:
@@ -14,8 +12,8 @@ llm:
       endpoint: http://host-b:8080
 
   models:
-    "{{ default_model_id }}":
-      provider: "{{ context }}"
+    default:
+      provider: default
       model: "{{ llama_server_alias }}"
 
     ornith:
@@ -42,33 +40,33 @@ llm:
 
 bifrost:
   models:
-    - "{{ default_model_id }}"
+    - default
     - ornith
     - qwen
 
   routing:
     complexity:
       simple:
-        model: "{{ default_model_id }}"
+        model: default
       medium:
         model: ornith
         fallbacks:
           - qwen
-          - "{{ default_model_id }}"
+          - default
       complex:
         model: qwen
         fallbacks:
           - ornith
-          - "{{ default_model_id }}"
+          - default
 
 pi:
   extra_models:
-    - "{{ default_model_id }}"
+    - default
     - ornith
     - qwen
 
 openwebui:
   extra_models:
-    - "{{ default_model_id }}"
+    - default
     - ornith
     - qwen

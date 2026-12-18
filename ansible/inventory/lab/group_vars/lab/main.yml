@@ -32,6 +32,8 @@ forgejo_admin_email: "forgejo@forge.lan"
 
 artifact_keeper_addr: "https://artifacts.lab.lan"
 
+bifrost_admin_user: "admin"
+
 llama_server_addr: "https://llm.lab.lan"
 
 
@@ -129,7 +131,7 @@ openbao_secret_artifact_keeper_admin: "{{ openbao_secret_artifact_keeper_prefix 
 openbao_secret_litellm_prefix: "gpu/litellm"
 openbao_secret_litellm_keys: "{{ openbao_secret_litellm_prefix }}/keys"
 openbao_secret_bifrost_prefix: "gpu/bifrost"
-openbao_secret_bifrost_keys: "{{ openbao_secret_bifrost_prefix }}/keys"
+openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 
 llama_server_hf_repo: unsloth/gemma-4-E4B-it-GGUF
 llama_server_hf_file: gemma-4-E4B-it-Q4_K_M.gguf

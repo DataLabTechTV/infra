@@ -9,7 +9,7 @@ ContainerName=bifrost
 Volume=/etc/bifrost/config.json:/app/data/config.json:ro
 Network=llama-server.network
 EnvironmentFile=/etc/bifrost/environment
-Secret=bifrost_setup_token,type=env,target=BIFROST_SETUP_TOKEN
+Secret=bifrost_admin_password,type=env,target=BIFROST_ADMIN_PASSWORD
 Secret=bifrost_db_password,type=env,target=BIFROST_DB_PASSWORD
 PublishPort=4040:8080
 

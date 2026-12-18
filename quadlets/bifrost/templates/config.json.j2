@@ -163,6 +163,13 @@
   ],
 
   "governance": {
+    "auth_config": {
+      "is_enabled": true,
+      "admin_username": "env.BIFROST_ADMIN_USERNAME",
+      "admin_password": "env.BIFROST_ADMIN_PASSWORD",
+      "disable_auth_on_inference": true
+    },
+
     "pricing_overrides": [
 
     {%- for model in bifrost.models %}
@@ -206,15 +213,5 @@
 
   "client": {
     "enforce_auth_on_inference": false
-  },
-
-  "plugins": [
-    {
-      "name": "governance",
-      "enabled": true,
-      "config": {
-        "is_vk_mandatory": false
-      }
-    }
-  ]
+  }
 }

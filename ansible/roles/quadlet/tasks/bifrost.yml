@@ -16,10 +16,12 @@
     name: openbao
     tasks_from: secret
   vars:
-    secret_path: "{{ openbao_secret_bifrost_keys }}"
-    secret_fact: bifrost_keys
+    secret_path: "{{ openbao_secret_bifrost_admin }}"
+    secret_fact: bifrost_admin
+    secret_values:
+      username: "{{ bifrost_admin_user }}"
     secret_passwords:
-      - setup_token
+      - password
 
 - name: Create Bifrost DB password secret
   containers.podman.podman_secret:
@@ -28,9 +30,9 @@
     state: present
   no_log: true
 
-- name: Create Bifrost setup token secret
+- name: Create Bifrost admin password secret
   containers.podman.podman_secret:
-    name: bifrost_setup_token
-    data: "{{ bifrost_keys.setup_token }}"
+    name: bifrost_admin_password
+    data: "{{ bifrost_admin.password }}"
     state: present
   no_log: true

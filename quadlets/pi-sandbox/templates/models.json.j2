@@ -6,7 +6,8 @@
     "bifrost": {
       "baseUrl": "http://{{ hostvars[bifrost_host].ansible_facts.fqdn }}:4040/v1",
       "api": "openai-completions",
-      "apiKey": "none",
+      "apiKey": "dlt-public-key",
+      "authHeader": true,
       "models": [
         {
           "id": "auto"
@@ -36,7 +37,8 @@
     "{{ provider }}": {
       "baseUrl": "{{ llm.providers[provider].endpoint }}/v1",
       "api": "openai-completions",
-      "apiKey": "none",
+      "apiKey": "dlt-public-key",
+      "authHeader": true,
       "models": [
 
         {%- for model in models %}

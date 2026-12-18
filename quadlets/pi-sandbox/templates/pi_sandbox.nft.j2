@@ -32,6 +32,13 @@ table inet pi_sandbox {
         ip saddr != $pi_subnet return
         ip daddr $bifrost_ip tcp dport 4040 accept
         ip daddr $llama_server_ip tcp dport 8080 accept
+
+        {%- for config in llm_provider_addresses %}
+
+        ip daddr {{ config.ip }} tcp dport {{ config.port }} accept comment "llm provider: {{ config.provider }}"
+
+        {%- endfor %}
+
         ip daddr $bogons drop
         accept
     }

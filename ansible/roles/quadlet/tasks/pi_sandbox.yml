@@ -30,6 +30,38 @@
   delegate_to: "{{ bifrost_host }}"
   delegate_facts: true
 
+- name: Resolve LLM provider endpoint hosts
+  ansible.builtin.command:
+    argv:
+      - getent
+      - ahostsv4
+      - "{{ item.value.endpoint | urlsplit('hostname') }}"
+  loop: "{{ llm.providers | dict2items }}"
+  register: resolved_hosts
+  changed_when: false
+  failed_when: false
+  when: "'://' in item.value.endpoint"
+
+- name: Build provider addresses
+  ansible.builtin.set_fact:
+    llm_provider_addresses: >-
+      {{
+        (llm_provider_addresses | default([])) + [{
+          'provider': item.item.key,
+          'ip': item.stdout_lines[0].split()[0],
+          'port': item.item.value.endpoint | urlsplit('port')
+            | default(
+              443 if item.item.value.endpoint.startswith('https://') else 80,
+              true
+            )
+        }]
+      }}
+  loop: "{{ resolved_hosts.results }}"
+  when:
+    - not item.skipped | default(false)
+    - item.rc | default(1) == 0
+    - item.stdout_lines | default([]) | length > 0
+
 - name: Deploy Pi sandbox templates
   ansible.builtin.include_tasks: templates.yml
 

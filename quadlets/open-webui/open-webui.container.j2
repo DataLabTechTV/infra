@@ -7,8 +7,10 @@ Wants=network-online.target
 Image=ghcr.io/open-webui/open-webui:main
 ContainerName=open-webui
 Volume={{ quadlet_scoped_config_dir }}:/etc/open-webui:ro
+Volume=/etc/pki/ca-trust/source/anchors/root-ca.crt:/etc/ssl/certs/root-ca.crt:ro,z
 Volume=open-webui-data:/app/backend/data
 Network=llama-server.network
+Environment=AIOHTTP_CLIENT_SSL_CERT_FILE=/etc/ssl/certs/root-ca.crt
 EnvironmentFile={{ quadlet_scoped_config_dir }}/environment
 PublishPort=3000:8080
 

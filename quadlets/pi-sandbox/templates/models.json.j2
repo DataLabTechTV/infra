@@ -24,34 +24,33 @@
       ]
     }
 
-  {%- endif %}
+    {%- endif %}
 
-  {%- for provider, models in pi.extra_models
-      | default([])
-      | map('extract', llm.models)
-      | sort(attribute='provider')
-      | groupby('provider') %}
+    {%- for provider, models in pi.extra_models
+        | default([])
+        | map('extract', llm.models)
+        | sort(attribute='provider')
+        | groupby('provider')
+    %}{{ "," if bifrost_host and loop.first }}
 
-  {{ "," if bifrost_host and loop.first }}
+    "{{ provider }}": {
+      "baseUrl": "{{ llm.providers[provider].endpoint }}/v1",
+      "api": "openai-completions",
+      "apiKey": "none",
+      "models": [
 
-  "{{ provider }}": {
-    "baseUrl": "{{ llm.providers[provider].endpoint }}/v1",
-    "api": "openai-completions",
-    "apiKey": "none",
-    "models": [
+        {%- for model in models %}
 
-      {%- for model in models %}
+        {
+          "id": "{{ model.model }}"
+        }{{ "," if not loop.last }}
 
-      {
-        "id": "{{ model.model }}"
-      }{{ "," if not loop.last }}
+        {%- endfor %}
 
-      {%- endfor %}
+      ]
+    }{{ "," if not loop.last }}
 
-    ]
-  }{{ "," if not loop.last }}
-
-  {%- endfor %}
+    {%- endfor %}
 
   }
 }

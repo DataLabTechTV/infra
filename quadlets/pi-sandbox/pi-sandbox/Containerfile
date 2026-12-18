@@ -33,7 +33,6 @@ COPY pi /usr/local/bin/pi
 COPY sshd_config /etc/ssh/sshd_config
 COPY entrypoint.sh /usr/local/libexec/entrypoint.sh
 
-VOLUME "/home/${USER}/.pi/agent/models.json"
 VOLUME /workspace
 WORKDIR /workspace
 

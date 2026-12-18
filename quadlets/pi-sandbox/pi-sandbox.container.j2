@@ -7,7 +7,7 @@ Requires=pi-sandbox-build.service
 [Container]
 Image=localhost/pi-sandbox:latest
 ContainerName=pi-sandbox
-Volume=/etc/pi-sandbox/models.json:/home/dev/.pi/agent/models.json:ro
+Volume=/etc/pi-sandbox/models.json:/etc/pi-sandbox/models.json:ro
 Volume=pi-sandbox-workspace:/workspace
 Volume=pi-sandbox-home-dev:/home/dev
 Network=pi-sandbox.network

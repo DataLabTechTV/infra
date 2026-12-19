@@ -109,15 +109,15 @@
 
 - name: Check for {{ quadlet }} quadlet build context
   ansible.builtin.stat:
-    path: "{{ quadlet_dir }}/{{ quadlet }}"
+    path: "{{ quadlet_dir }}/context"
   delegate_to: localhost
   register: quadlet_ctx
   become: false
 
 - name: "Deploy {{ quadlet }} quadlet build context"
   ansible.builtin.copy:
-    src: "{{ quadlet_dir }}/{{ quadlet }}"
-    dest: "{{ quadlet_scoped_ctx_dir | dirname }}"
+    src: "{{ quadlet_dir }}/context/"
+    dest: "{{ quadlet_scoped_ctx_dir  }}"
     owner: "{{ quadlet_scoped_user }}"
     group: "{{ quadlet_scoped_group }}"
     mode: "0755"

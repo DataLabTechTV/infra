@@ -1,4 +1,4 @@
-ARG LLAMA_SERVER_IMAGE_VERSION="server-cuda13-b9894@sha256:9b61117f56447863261f6ae0d15c7d330f219b9fbddeac1ccd336f6fc2b31e81"
+ARG LLAMA_SERVER_IMAGE_VERSION="server-cuda13-b13499@sha256:c38956de6778aeca99844f53ba4d216ddb59d855754da63a4067c70cd83352fa"
 FROM ghcr.io/ggml-org/llama.cpp:${LLAMA_SERVER_IMAGE_VERSION} AS llama_cpp
 
 
@@ -16,22 +16,18 @@ COPY --from=llama_cpp /app /app
 RUN chown -R nonroot:nonroot /app
 ENV LD_LIBRARY_PATH=/app:${LD_LIBRARY_PATH}
 
+RUN mkdir -p /models/cache /models/gguf && \
+    chown -R nonroot:nonroot /models
+
 USER nonroot
 
 VOLUME /models
 EXPOSE 8080
 
-ENV LLAMA_CACHE="/models"
+ENV LLAMA_CACHE="/models/cache"
 
-ENV LLAMA_ARG_HOST="0.0.0.0"
-ENV LLAMA_ARG_PORT="8080"
+ENV LLAMA_ARG_MODELS_DIR="/models/gguf"
+ENV LLAMA_ARG_MODELS_PRESET="/etc/llama-server/models.ini"
+ENV LLAMA_ARG_MODELS_MAX=2
 
-ENV LLAMA_ARG_HF_REPO="unsloth/Qwen3.5-4B-GGUF"
-ENV LLAMA_ARG_HF_FILE="Qwen3.5-4B-Q4_K_M.gguf"
-ENV LLAMA_ARG_ALIAS="unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
-
-ENV LLAMA_ARG_N_GPU_LAYERS="auto"
-ENV LLAMA_ARG_FIT="on"
-ENV LLAMA_ARG_FIT_TARGET="1024"
-
-ENTRYPOINT ["/app/llama-server"]
+ENTRYPOINT ["/app/llama-server", "--host", "0.0.0.0", "--port", "8080"]

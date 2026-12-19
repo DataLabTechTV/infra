@@ -14,7 +14,7 @@ llm:
   models:
     default:
       provider: default
-      model: "{{ llama_server_alias }}"
+      model: "{{ llama_server_hf }}"
 
     ornith:
       provider: host-a

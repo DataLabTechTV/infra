@@ -62,33 +62,10 @@
           "chat_completion_stream": true
         }
       }
-    },
+    }{{ "," if not loop.last }}
 
     {%- endfor %}
 
-    "embedding": {
-      "keys": [
-        {
-          "name": "default",
-          "value": "dlt-public-key",
-          "models": ["*"],
-          "weight": 1.0
-        }
-      ],
-      "network_config": {
-        "base_url": "http://embedding-server:8081",
-        "allow_private_network": true,
-        "default_request_timeout_in_seconds": 30,
-        "max_retries": 1
-      },
-      "custom_provider_config": {
-        "base_provider_type": "openai",
-        "allowed_requests": {
-          "list_models": true,
-          "embedding": true
-        }
-      }
-    }
   },
 
   "model_routers": [
@@ -97,8 +74,8 @@
       "name": "Complexity Router",
       "classifier": "semantic",
       "semantic": {
-        "provider": "{{ context }}-embedding",
-        "embedding_model": "{{ embedding_server_alias }}",
+        "provider": "default",
+        "embedding_model": "{{ llama_server_embedding_hf }}",
         "timeout": "1.5s",
         "min_similarity": 0,
         "message_history_count": 1,
@@ -172,23 +149,20 @@
 
     "pricing_overrides": [
 
-    {%- for model in bifrost.models %}
+    {%- for model in bifrost.models
+        if llm.models[model].metrics | default([]) %}
+
     {%- set config = llm.models[model] %}
 
-      {%- if config.metrics | default([]) %}
+    {%- set total_power_kw = (
+            config.metrics.gpu.power_usage_w +
+            config.metrics.cpu.usage *
+            config.metrics.cpu.max_power_w
+        ) / 1000 %}
 
-      {%-
-        set total_power_kw = (
-                config.metrics.gpu.power_usage_w +
-                config.metrics.cpu.usage *
-                config.metrics.cpu.max_power_w
-            ) / 1000
-      %}
-      {%-
-        set cost_per_token =
-            (total_power_kw * electricity_cost_kwh) /
-            (config.metrics.tok_s * 3600)
-      %}
+    {%- set cost_per_token =
+        (total_power_kw * electricity_cost_kwh) /
+        (config.metrics.tok_s * 3600) %}
 
       {
         "id": "{{ model }}-pricing",
@@ -203,8 +177,6 @@
         ],
         "pricing_patch": "{ \"input_cost_per_token\": {{ cost_per_token }}, \"output_cost_per_token\": {{ cost_per_token }} }"
       }{{ "," if not loop.last }}
-
-      {%- endif %}
 
     {%- endfor %}
 

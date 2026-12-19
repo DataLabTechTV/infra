@@ -1,0 +1,19 @@
+version = 1
+
+[*]
+n-gpu-layers = auto
+fit = on
+fit-target = 1024
+
+[{{ llama_server_embedding_hf }}]
+hf = {{ llama_server_embedding_hf }}
+ctx-size = {{ llama_server_embedding_ctx_size }}
+embedding = true
+n-gpu-layers = 0
+load-on-startup = true
+
+[{{ llama_server_hf }}]
+hf = {{ llama_server_hf }}
+ctx-size = {{ llama_server_ctx_size }}
+n-predict = {{ llama_server_max_tokens }}
+load-on-startup = true

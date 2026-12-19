@@ -1,19 +1,53 @@
 version = 1
 
+
 [*]
-n-gpu-layers = auto
+
+verbosity = 3
+
 fit = on
-fit-target = 1024
+fit-target = 512
+# load-mode = none
+
+temp = 1.0
+top-p = 0.95
+top-k = 64
+presence-penalty = 0.0
+repeat-penalty = 1.0
+
 
 [{{ llama_server_embedding_hf }}]
+
 hf = {{ llama_server_embedding_hf }}
-ctx-size = {{ llama_server_embedding_ctx_size }}
 embedding = true
-n-gpu-layers = 0
 load-on-startup = true
 
+n-gpu-layers = 0
+
+ctx-size = {{ llama_server_embedding_ctx_size }}
+
+
 [{{ llama_server_hf }}]
+
 hf = {{ llama_server_hf }}
+load-on-startup = true
+
+flash-attn = on
+spec-type = draft-mtp
+spec-draft-n-max = 4
+
+n-gpu-layers = all
+batch-size = 2048
+ubatch-size = 2048
+
+kv-offload = true
+mmproj-offload = false
+
+cache-type-k = q8_0
+cache-type-v = q8_0
+
+parallel = 1
 ctx-size = {{ llama_server_ctx_size }}
 n-predict = {{ llama_server_max_tokens }}
-load-on-startup = true
+
+reasoning = false

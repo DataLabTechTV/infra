@@ -8,6 +8,7 @@ Requires=pi-sandbox-build.service
 Image=localhost/pi-sandbox:latest
 ContainerName=pi-sandbox
 Volume=/etc/pi-sandbox/models.json:/etc/pi-sandbox/models.json:ro
+Volume=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/certs/ca-certificates.crt:ro,z
 Volume=pi-sandbox-workspace:/workspace
 Volume=pi-sandbox-home-dev:/home/dev
 Network=pi-sandbox.network

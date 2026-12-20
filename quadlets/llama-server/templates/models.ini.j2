@@ -32,11 +32,13 @@ ctx-size = {{ llama_server_embedding_ctx_size }}
 hf = {{ llama_server_hf }}
 load-on-startup = true
 
+{%- if llama_server_mtp %}
 flash-attn = on
 spec-type = draft-mtp
 spec-draft-n-max = 4
+{%- endif %}
 
-n-gpu-layers = all
+n-gpu-layers = {{ llama_server_gpu_layers }}
 batch-size = 2048
 ubatch-size = 2048
 

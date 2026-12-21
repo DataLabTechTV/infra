@@ -17,7 +17,7 @@ ENV NONO_VERSION="v0.80.0"
 ENV NONO_INSTALL_DIR="/usr/local/bin"
 RUN curl -fsSL https://nono.sh/install.sh | sh
 RUN npm install -g --ignore-scripts --loglevel="error" \
-    @earendil-works/pi-coding-agent@1.9.1
+    @earendil-works/pi-coding-agent@1.10.0
 
 RUN addgroup -g "${GID}" "${GROUP}" && \
     adduser -D -u "${UID}" -G "${GROUP}" -s "/bin/bash" "${USER}" && \

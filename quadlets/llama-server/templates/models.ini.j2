@@ -36,6 +36,7 @@ load-on-startup = true
 flash-attn = on
 spec-type = draft-mtp
 spec-draft-n-max = {{ llama_server_spec_draft_n_max }}
+{% if llama_server_model_draft is defined %}model-draft = {{ llama_server_model_draft }}{% endif %}
 
 {% endif -%}
 {% if llama_server_n_cpu_moe is defined -%}

@@ -144,6 +144,9 @@ llama_server_ctx_size: 65536
 llama_server_max_tokens: 16384
 llama_server_gpu_layers: 10
 llama_server_n_cpu_moe: 14
+# FIXME: model draft needs to point to a file, not the HF ID.
+# llama_server_model_draft: openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF
+# llama_server_spec_draft_n_max: 7
 
 llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
 llama_server_embedding_ctx_size: 2048

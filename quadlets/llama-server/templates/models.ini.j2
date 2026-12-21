@@ -32,10 +32,10 @@ ctx-size = {{ llama_server_embedding_ctx_size }}
 hf = {{ llama_server_hf }}
 load-on-startup = true
 
-{% if llama_server_mtp is defined -%}
+{% if llama_server_spec_draft_n_max is defined -%}
 flash-attn = on
 spec-type = draft-mtp
-spec-draft-n-max = 4
+spec-draft-n-max = {{ llama_server_spec_draft_n_max }}
 
 {% endif -%}
 {% if llama_server_n_cpu_moe is defined -%}

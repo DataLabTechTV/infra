@@ -137,7 +137,7 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
 # llama_server_gpu_layers: all
-# llama_server_mtp: true
+# llama_server_spec_draft_n_max: 4
 
 llama_server_hf: openbmb/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M
 llama_server_ctx_size: 65536

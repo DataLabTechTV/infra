@@ -18,6 +18,15 @@
 
         {
           "id": "{{ config.provider }}/{{ config.model }}"
+
+          {%- if "ctx_size" in config and config.ctx_size %},
+          "contextWindow": {{ config.ctx_size }}
+          {%- endif %}
+
+          {%- if "max_tokens" in config and config.max_tokens %},
+          "maxTokens": {{ config.max_tokens }}
+          {%- endif %}
+
         }{{ "," if not loop.last }}
 
         {%- endfor %}
@@ -41,10 +50,19 @@
       "authHeader": true,
       "models": [
 
-        {%- for model in models %}
+        {%- for config in models %}
 
         {
-          "id": "{{ model.model }}"
+          "id": "{{ config.model }}"
+
+          {%- if "ctx_size" in config and config.ctx_size %},
+          "contextWindow": {{ config.ctx_size }}
+          {%- endif %}
+
+          {%- if "max_tokens" in config and config.max_tokens %},
+          "maxTokens": {{ config.max_tokens }}
+          {%- endif %}
+
         }{{ "," if not loop.last }}
 
         {%- endfor %}

@@ -15,10 +15,13 @@ llm:
     default:
       provider: default
       model: "{{ llama_server_hf }}"
+      ctx_size: "{{ llama_server_ctx_size }}"
+      max_tokens: "{{ llama_server_max_tokens }}"
 
     ornith:
       provider: host-a
       model: ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M
+      ctx_size: 32768
       metrics:
         gpu:
           power_usage_w: 70
@@ -30,13 +33,6 @@ llm:
     qwen:
       provider: host-b
       model: unsloth/Qwen3.6-35B-A3B-UD-MLX-3bit
-      metrics:
-        gpu:
-          power_usage_w: 15
-        cpu:
-          usage: 1.0
-          max_power_w: 15
-        tok_s: 8.55
 
 bifrost:
   models:

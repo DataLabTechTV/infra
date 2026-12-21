@@ -7,7 +7,7 @@ verbosity = 3
 
 fit = on
 fit-target = 512
-# load-mode = none
+load-mode = none
 
 temp = 1.0
 top-p = 0.95
@@ -32,17 +32,21 @@ ctx-size = {{ llama_server_embedding_ctx_size }}
 hf = {{ llama_server_hf }}
 load-on-startup = true
 
-{%- if llama_server_mtp %}
+{% if llama_server_mtp is defined -%}
 flash-attn = on
 spec-type = draft-mtp
 spec-draft-n-max = 4
-{%- endif %}
 
+{% endif -%}
+{% if llama_server_n_cpu_moe is defined -%}
+n-cpu-moe = {{ llama_server_n_cpu_moe }}
+
+{% endif -%}
 n-gpu-layers = {{ llama_server_gpu_layers }}
 batch-size = 2048
 ubatch-size = 2048
 
-kv-offload = true
+kv-offload = false
 mmproj-offload = false
 
 cache-type-k = q8_0

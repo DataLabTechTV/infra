@@ -11,4 +11,5 @@ exec /usr/local/bin/nono run \
     --allow /home/dev/.npm \
     --allow /home/dev/.local/share/npm \
     --allow /home/dev/.local/share/uv \
+    --allow-file /home/dev/.ssh/known_hosts \
     -- "$pi_bin" "$@"

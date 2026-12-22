@@ -159,14 +159,19 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_spec_draft_n_max: 7
 # llama_server_n_gpu_layers_draft: all
 
-llama_server_hf: peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP:Q4_K_XL
+# llama_server_hf: peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP:Q4_K_XL
+# llama_server_ctx_size: 65536
+# llama_server_max_tokens: 16384
+# llama_server_gpu_layers: 8  # 10 instead of 8 if not using spec draft
+# llama_server_n_cpu_moe: 20
+# llama_server_spec_type: draft-mtp
+# llama_server_spec_draft_n_max: 8
+# llama_server_n_gpu_layers_draft: all
+
+llama_server_hf: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL
 llama_server_ctx_size: 65536
 llama_server_max_tokens: 16384
-llama_server_gpu_layers: 8  # 10 instead of 8 if not using spec draft
-llama_server_n_cpu_moe: 20
-llama_server_spec_type: draft-mtp
-llama_server_spec_draft_n_max: 8
-llama_server_n_gpu_layers_draft: all
+llama_server_gpu_layers: all
 
 llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
 llama_server_embedding_ctx_size: 2048

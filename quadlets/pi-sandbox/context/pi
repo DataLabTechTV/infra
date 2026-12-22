@@ -10,4 +10,5 @@ exec /usr/local/bin/nono run \
     --allow /home/dev/.cache \
     --allow /home/dev/.npm \
     --allow /home/dev/.local/share/npm \
+    --allow /home/dev/.local/share/uv \
     -- "$pi_bin" "$@"

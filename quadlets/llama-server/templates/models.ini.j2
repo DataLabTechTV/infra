@@ -32,11 +32,17 @@ ctx-size = {{ llama_server_embedding_ctx_size }}
 hf = {{ llama_server_hf }}
 load-on-startup = true
 
+{% if llama_server_spec_type is defined -%}
+spec-type = {{ llama_server_spec_type }}
+{% if llama_server_spec_draft_hf is defined -%}
+spec-draft-hf = {{ llama_server_spec_draft_hf }}
+{% endif %}
+{% if llama_server_n_gpu_layers_draft is defined -%}
+n-gpu-layers-draft = {{ llama_server_n_gpu_layers_draft }}
+{% endif %}
 {% if llama_server_spec_draft_n_max is defined -%}
-flash-attn = on
-spec-type = draft-mtp
 spec-draft-n-max = {{ llama_server_spec_draft_n_max }}
-{% if llama_server_model_draft is defined %}model-draft = {{ llama_server_model_draft }}{% endif %}
+{% endif %}
 
 {% endif -%}
 {% if llama_server_n_cpu_moe is defined -%}
@@ -50,6 +56,7 @@ ubatch-size = 2048
 kv-offload = false
 mmproj-offload = false
 
+flash-attn = on
 cache-type-k = q8_0
 cache-type-v = q8_0
 

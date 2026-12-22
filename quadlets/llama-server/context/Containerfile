@@ -17,11 +17,6 @@ COPY --from=llama_cpp /app /app
 RUN chown -R nonroot:nonroot /app
 ENV LD_LIBRARY_PATH=/app:${LD_LIBRARY_PATH}
 
-# TODO: Fix so that hf can be installed, downloading models to /models
-# ENV HF_HOME=/var/cache/huggingface
-# ENV HF_CLI_BIN_DIR=/usr/local/bin
-# RUN curl -LsSf https://hf.co/cli/install.sh | bash -s -- --exclude-skill
-
 RUN mkdir -p /models/cache /models/gguf && \
     chown -R nonroot:nonroot /models
 

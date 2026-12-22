@@ -137,16 +137,18 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
 # llama_server_gpu_layers: all
+# llama_server_spec_type: draft-mtp
 # llama_server_spec_draft_n_max: 4
 
 llama_server_hf: openbmb/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M
 llama_server_ctx_size: 65536
 llama_server_max_tokens: 16384
 llama_server_gpu_layers: 10
-llama_server_n_cpu_moe: 14
-# FIXME: model draft needs to point to a file, not the HF ID.
-# llama_server_model_draft: openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF
-# llama_server_spec_draft_n_max: 7
+llama_server_n_cpu_moe: 10
+llama_server_spec_type: draft-dspark
+llama_server_spec_draft_hf: openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF
+llama_server_spec_draft_n_max: 7
+llama_server_n_gpu_layers_draft: 0
 
 llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
 llama_server_embedding_ctx_size: 2048

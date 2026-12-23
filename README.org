@@ -75,35 +75,37 @@ Any other secrets created after OpenBao has been deployed will be available excl
 ** Quadlets
 We'll need the following quadlets, deployed in order:
 
-- step-ca :: Certificate authority.
-- openbao :: Secrets management.
-- postgres :: Generic database solution (integrates with most services, has multiple useful extensions).
-- rustfs :: Object storage.
-- forgejo :: Git repositories and CI/CD.
+- step-ca         :: Certificate authority.
+- openbao         :: Secrets management.
+- postgres        :: Generic database solution (integrates with most services, has multiple useful extensions).
+- rustfs          :: Object storage.
+- forgejo         :: Git repositories and CI/CD.
 - artifact-keeper :: Artifact repository, useful for caching container images and packages (RPM, PyPI, Cargo, etc.).
-- traefik :: Manages certificates and routes services as required.
-- coredns :: Authoritative DNS for the actice context.
-- llama-server :: Serves LLM models from Hugging Face.
-- bifrost :: LLM gateway, to decide which model to route to based on prompt complexity, while also tracking cost.
-- open-webui :: Provides a richer UI to interact with the LLMs.
-- pi-sandbox :: Runs the Pi agent, wrapped in ~nono~, in a hardened container, and serves as the development machine, via SSH.
+- traefik         :: Manages certificates and routes services as required.
+- coredns         :: Authoritative DNS for the actice context.
+- llama-server    :: Serves LLM models from Hugging Face.
+- strata          :: Higher performance inference engine to serve LLM models from the Qwen family.
+- bifrost         :: LLM gateway, to decide which model to route to based on prompt complexity, while also tracking cost.
+- open-webui      :: Provides a richer UI to interact with the LLMs.
+- pi-sandbox      :: Runs the Pi agent, wrapped in ~nono~, in a hardened container, and serves as the development machine via SSH.
 
 Dependencies are as follows:
 
-| Service         | Dependencies      |
-|-----------------+-------------------|
-| step-ca         | N/A               |
-| openbao         | N/A               |
-| postgres        | openbao           |
-| rustfs          | openbao           |
-| forgejo         | openbao, postgres |
-| artifact-keeper | N/A               |
-| traefik         | step-ca           |
-| coredns         | N/A               |
-| llama-server    | N/A               |
-| bifrost         | llama-server      |
-| open-webui      | bifrost           |
-| pi-sandbox      | bifrost           |
+| Service         | Dependencies         |
+|-----------------+----------------------|
+| step-ca         | N/A                  |
+| openbao         | N/A                  |
+| postgres        | openbao              |
+| rustfs          | openbao              |
+| forgejo         | openbao, postgres    |
+| artifact-keeper | N/A                  |
+| traefik         | step-ca              |
+| coredns         | N/A                  |
+| llama-server    | N/A                  |
+| strata          | N/A                  |
+| bifrost         | llama-server, strata |
+| open-webui      | bifrost              |
+| pi-sandbox      | bifrost              |
 
 * Topology
 This repo can contain more than one deployment, each one being assigned a specific topology and subset of services.
@@ -129,11 +131,11 @@ Free resources for host OS:
 + *Disk:* 388 GiB
 
 *** delorean
-| *VM*     | *Host* | *vCPUs* | *RAM*    | *HDD*     | *Services*                          |
-|--------+------+-------+--------+---------+-----------------------------------|
-| 305    | gpu  |    16 | 26 GiB | 150 GiB | llama-server, bifrost, open-webui |
-|--------+------+-------+--------+---------+-----------------------------------|
-| *Totals* | 1    |    16 | 26 GiB | 150 GiB | 3                                 |
+| *VM*     | *Host* | *vCPUs* | *RAM*    | *HDD*     | *Services*                                  |
+|--------+------+-------+--------+---------+-------------------------------------------|
+| 305    | gpu  |    16 | 26 GiB | 150 GiB | llama-server, strata, bifrost, open-webui |
+|--------+------+-------+--------+---------+-------------------------------------------|
+| *Totals* | 1    |    16 | 26 GiB | 150 GiB | 3                                         |
 
 Free resources for host OS:
 
@@ -164,7 +166,8 @@ Ingress will be done through Traefik, so here we plan the hostnames and their ma
 |       | Forgejo (SSH)        | N/A                 | =forge.lan:222=  |
 |-------+----------------------+---------------------+----------------|
 | gpu   | Cockpit              | =admin.gpu.lab.lan=   | =gpu.lan:9090=   |
-|       | Llama Server         | =llm.lab.lan=         | =gpu.lan:8080=   |
+|       | Llama Server         | =llama.lab.lan=       | =gpu.lan:8080=   |
+|       | Strata               | =strata.lab.lan=      | =gpu.lan:8081=   |
 |       | Bifrost              | =gateway.lab.lan=     | =gpu.lan:4040=   |
 |       | Open WebUI           | =chat.lab.lan=        | =gpu.lan:3000=   |
 |-------+----------------------+---------------------+----------------|

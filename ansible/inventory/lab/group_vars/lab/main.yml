@@ -193,7 +193,7 @@ llama_server_embedding_ctx_size: 2048
 
 # # -- Config 6: ornith:Q5_K_M --
 strata_family: ornith
-strata_model: Q5_K_M
+strata_model: Q4_K_M
 strata_ctx_size: 65536
 strata_max_tokens: 16384
 

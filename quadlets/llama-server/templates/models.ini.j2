@@ -16,6 +16,7 @@ presence-penalty = 0.0
 repeat-penalty = 1.05
 
 
+{% if llama_server_embedding_hf is defined %}
 [{{ llama_server_embedding_hf }}]
 
 hf = {{ llama_server_embedding_hf }}
@@ -25,6 +26,7 @@ load-on-startup = true
 n-gpu-layers = 0
 
 ctx-size = {{ llama_server_embedding_ctx_size }}
+{% endif %}
 
 
 {% if llama_server_hf is defined %}

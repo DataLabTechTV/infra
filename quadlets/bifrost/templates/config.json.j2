@@ -32,6 +32,31 @@
   },
 
   "providers": {
+    "llama": {
+      "keys": [
+        {
+          "name": "default",
+          "value": "dlt-public-key",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ],
+      "network_config": {
+        "base_url": "{{ llama_server_addr }}",
+        "allow_private_network": true,
+        "default_request_timeout_in_seconds": 300,
+        "max_retries": 2
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "allowed_requests": {
+          "list_models": true,
+          "chat_completion": true,
+          "chat_completion_stream": true
+        }
+      }
+    },
+
     {%- for provider in bifrost.models
         | map('extract', llm.models)
         | map(attribute='provider')
@@ -74,7 +99,7 @@
       "name": "Complexity Router",
       "classifier": "semantic",
       "semantic": {
-        "provider": "default",
+        "provider": "llama",
         "embedding_model": "{{ llama_server_embedding_hf }}",
         "timeout": "1.5s",
         "min_similarity": 0,

@@ -24,17 +24,19 @@ postgres_port: 5432
 
 rustfs_access_key: "rustfs"
 
-forgejo_host: "git.lab.lan"
+forgejo_host: "git.{{ context }}.lan"
 forgejo_addr: "https://{{ forgejo_host }}"
 forgejo_ssh_addr: "ssh://git@{{ forgejo_host }}:222"
 forgejo_admin_user: "forgejo"
 forgejo_admin_email: "forgejo@forge.lan"
 
-artifact_keeper_addr: "https://artifacts.lab.lan"
+artifact_keeper_addr: "https://artifacts.{{ context }}.lan"
 
 bifrost_admin_user: "admin"
 
-llama_server_addr: "https://llm.lab.lan"
+llama_server_addr: "https://llama.{{ context }}.lan"
+
+strata_server_addr: "https://strata.{{ context }}.lan"
 
 
 # --- configure ---
@@ -60,6 +62,7 @@ deployment_order:
   - artifact-keeper
   - coredns
   - llama-server
+  - strata
   - embedding-server
   - bifrost
   - open-webui
@@ -78,7 +81,8 @@ routes:
     git: 3000
   gpu.lan:
     admin.gpu: 9090
-    llm: 8080
+    llama: 8080
+    strata: 8081
     chat: 3000
     gateway: 4040
   dev.lan:
@@ -133,6 +137,10 @@ openbao_secret_litellm_keys: "{{ openbao_secret_litellm_prefix }}/keys"
 openbao_secret_bifrost_prefix: "gpu/bifrost"
 openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 
+llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
+llama_server_embedding_ctx_size: 2048
+
+# # -- Config 1: gemma-4-E4B-it --
 # llama_server_hf: unsloth/gemma-4-E4B-it-GGUF:Q4_K_M
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -140,6 +148,7 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_spec_type: draft-mtp
 # llama_server_spec_draft_n_max: 4
 
+# # -- Config 2: MiniCPM5-15B-A2.5B --
 # llama_server_hf: openbmb/MiniCPM5-15B-A2.5B-GGUF:Q4_K_M
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -150,6 +159,7 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_spec_draft_n_max: 7
 # llama_server_n_gpu_layers_draft: all
 
+# # -- Config 3: NVIDIA-Nemotron-3.5-Bolt-E4B --
 # llama_server_hf: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -159,6 +169,7 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_spec_draft_n_max: 7
 # llama_server_n_gpu_layers_draft: all
 
+# # -- Config 4: Tiel-Coder-35B-A3B --
 # llama_server_hf: peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP:Q4_K_XL
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -168,13 +179,29 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 # llama_server_spec_draft_n_max: 8
 # llama_server_n_gpu_layers_draft: all
 
-llama_server_hf: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL
-llama_server_ctx_size: 65536
-llama_server_max_tokens: 16384
-llama_server_gpu_layers: all
+# # -- Config 5: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL --
+# llama_server_hf: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL
+# llama_server_ctx_size: 65536
+# llama_server_max_tokens: 16384
+# llama_server_gpu_layers: all
 
-llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
-llama_server_embedding_ctx_size: 2048
+# # -- Configs 1-5 --
+# llm_default_addr: "{{ llama_server_addr }}"
+# llm_default_model: "{{ llama_server_hf }}"
+# llm_default_ctx_size: "{{ llama_server_ctx_size }}"
+# llm_default_max_tokens: "{{ llama_server_max_tokens }}"
+
+# # -- Config 6: ornith:Q5_K_M --
+strata_family: ornith
+strata_model: Q5_K_M
+strata_ctx_size: 65536
+strata_max_tokens: 16384
+
+# # -- Config 6 --
+llm_default_addr: "{{ strata_server_addr }}"
+llm_default_model: "{{ strata_family }}:{{ strata_model }}"
+llm_default_ctx_size: "{{ strata_ctx_size }}"
+llm_default_max_tokens: "{{ strata_max_tokens }}"
 
 
 # --- test ----

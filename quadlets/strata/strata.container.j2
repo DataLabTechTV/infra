@@ -1,0 +1,25 @@
+[Unit]
+Description=Strata
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/niko1221/strata:0.2.38-cuda13
+ContainerName=strata
+Volume={{ quadlet_scoped_config_dir }}:/etc/strata:ro
+Volume=strata-data:/data
+Network=strata.network
+AddDevice=nvidia.com/gpu=all
+SecurityLabelDisable=true
+PodmanArgs=--ulimit=memlock=-1:-1
+ShmSize=2g
+EnvironmentFile=/etc/strata/environment
+Secret=hf_token,type=env,target=HF_TOKEN
+PublishPort=8081:8080
+
+[Service]
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

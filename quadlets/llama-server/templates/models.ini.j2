@@ -27,6 +27,7 @@ n-gpu-layers = 0
 ctx-size = {{ llama_server_embedding_ctx_size }}
 
 
+{% if llama_server_hf is defined %}
 [{{ llama_server_hf }}]
 
 hf = {{ llama_server_hf }}
@@ -65,3 +66,4 @@ ctx-size = {{ llama_server_ctx_size }}
 n-predict = {{ llama_server_max_tokens }}
 
 reasoning = false
+{% endif %}

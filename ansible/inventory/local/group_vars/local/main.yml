@@ -22,9 +22,9 @@ quadlets_dir: "{{ project_dir }}/quadlets"
 
 # # -- Config 2: Ministral-3-8B-Reasoning --
 # llama_server_hf: unsloth/Ministral-3-8B-Reasoning-2512-GGUF:Q4_K_M
-# llama_server_ctx_size: 32768
+# llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
-# llama_server_gpu_layers: all
+# llama_server_gpu_layers: 20
 
 # -- Config 3: Granite-4.2-8B --
 llama_server_hf: ibm-granite/granite-4.2-8b-GGUF:Q4_K_M

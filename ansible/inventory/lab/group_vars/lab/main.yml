@@ -140,7 +140,7 @@ openbao_secret_bifrost_admin: "{{ openbao_secret_bifrost_prefix }}/admin"
 llama_server_embedding_hf: nomic-ai/nomic-embed-text-v1.5-GGUF:Q4_K_M
 llama_server_embedding_ctx_size: 2048
 
-# # -- Config 1: gemma-4-E4B-it --
+# # -- Config 1: Gemma-4-E4B-it --
 # llama_server_hf: unsloth/gemma-4-E4B-it-GGUF:Q4_K_M
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -179,7 +179,7 @@ llama_server_embedding_ctx_size: 2048
 # llama_server_spec_draft_n_max: 8
 # llama_server_n_gpu_layers_draft: all
 
-# # -- Config 5: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL --
+# # -- Config 5: Qwen3.5-4B --
 # llama_server_hf: unsloth/Qwen3.5-4B-GGUF:Q6_K_XL
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
@@ -191,15 +191,16 @@ llama_server_embedding_ctx_size: 2048
 # llm_default_ctx_size: "{{ llama_server_ctx_size }}"
 # llm_default_max_tokens: "{{ llama_server_max_tokens }}"
 
-# # -- Config 6: ornith:Q5_K_M --
+# # -- Config 6: Ornith-1.5-35B-A3B --
+strata_model_id: ornith-1.5-35b-a3b-q4_k_m
 strata_family: ornith
 strata_model: Q4_K_M
-strata_ctx_size: 65536
+strata_ctx_size: 46080
 strata_max_tokens: 16384
 
 # # -- Config 6 --
 llm_default_addr: "{{ strata_server_addr }}"
-llm_default_model: "{{ strata_family }}:{{ strata_model }}"
+llm_default_model: "{{ strata_model_id }}"
 llm_default_ctx_size: "{{ strata_ctx_size }}"
 llm_default_max_tokens: "{{ strata_max_tokens }}"
 

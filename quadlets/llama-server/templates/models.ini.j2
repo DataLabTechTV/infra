@@ -56,12 +56,12 @@ n-gpu-layers = {{ llama_server_gpu_layers }}
 batch-size = 2048
 ubatch-size = 2048
 
-kv-offload = false
+kv-offload = true
 mmproj-offload = false
 
 flash-attn = on
-cache-type-k = q8_0
-cache-type-v = q8_0
+cache-type-k = q4_0
+cache-type-v = q4_0
 
 parallel = 1
 ctx-size = {{ llama_server_ctx_size }}

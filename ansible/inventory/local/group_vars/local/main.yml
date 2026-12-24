@@ -26,8 +26,17 @@ quadlets_dir: "{{ project_dir }}/quadlets"
 # llama_server_max_tokens: 16384
 # llama_server_gpu_layers: 20
 
-# -- Config 3: Granite-4.2-8B --
-llama_server_hf: ibm-granite/granite-4.2-8b-GGUF:Q4_K_M
+# # -- Config 3: Granite-4.2-8B --
+# llama_server_hf: ibm-granite/granite-4.2-8b-GGUF:Q4_K_M
+# llama_server_ctx_size: 65536
+# llama_server_max_tokens: 16384
+# llama_server_gpu_layers: 25
+
+# -- Config 4: Qwythos-9B-Claude-Mythos-5-1M --
+llama_server_hf: empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF:Q4_K_M
 llama_server_ctx_size: 65536
 llama_server_max_tokens: 16384
-llama_server_gpu_layers: 25
+llama_server_gpu_layers: 28
+llama_server_spec_type: draft-mtp
+llama_server_spec_draft_n_max: 6
+llama_server_n_gpu_layers_draft: all

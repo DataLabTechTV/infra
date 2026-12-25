@@ -32,11 +32,21 @@ quadlets_dir: "{{ project_dir }}/quadlets"
 # llama_server_max_tokens: 16384
 # llama_server_gpu_layers: 25
 
-# -- Config 4: Qwythos-9B-Claude-Mythos-5-1M --
-llama_server_hf: empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF:Q4_K_M
+# # -- Config 4: Qwythos-9B-Claude-Mythos-5-1M --
+# llama_server_hf: empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF:Q4_K_M
+# llama_server_ctx_size: 65536
+# llama_server_max_tokens: 16384
+# llama_server_gpu_layers: 28
+# llama_server_spec_type: draft-mtp
+# llama_server_spec_draft_n_max: 6
+# llama_server_n_gpu_layers_draft: all
+
+# -- Config 5: NVIDIA-Nemotron-3.5-Bolt-E4B --
+llama_server_hf: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M
 llama_server_ctx_size: 65536
 llama_server_max_tokens: 16384
-llama_server_gpu_layers: 28
-llama_server_spec_type: draft-mtp
-llama_server_spec_draft_n_max: 6
+llama_server_gpu_layers: all
+llama_server_spec_type: draft-dspark
+llama_server_spec_draft_hf: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB-DFlash
+llama_server_spec_draft_n_max: 7
 llama_server_n_gpu_layers_draft: all

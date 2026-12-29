@@ -51,14 +51,14 @@ quadlets_dir: "{{ project_dir }}/quadlets"
 # llama_server_spec_draft_n_max: 7
 # llama_server_n_gpu_layers_draft: all
 
-# -- Config 6: DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic --
-llama_server_hf: mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic-GGUF:Q6_K
-llama_server_ctx_size: 65536
-llama_server_max_tokens: 16384
-llama_server_gpu_layers: all
-
-# # -- Config 7: Nanbeige4.3-3B --
-# llama_server_hf: Nanbeige/Nanbeige4.3-3B-GGUF:Q8_0
+# # -- Config 6: DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic --
+# llama_server_hf: mradermacher/DeepSeek-V4-Pro-Qwen3.5-4B-UNCENSORED-heretic-GGUF:Q6_K
 # llama_server_ctx_size: 65536
 # llama_server_max_tokens: 16384
 # llama_server_gpu_layers: all
+
+# -- Config 7: Nanbeige4.3-3B --
+llama_server_hf: Nanbeige/Nanbeige4.3-3B-GGUF:Q8_0
+llama_server_ctx_size: 65536
+llama_server_max_tokens: 16384
+llama_server_gpu_layers: all
